@@ -6,7 +6,7 @@
 |---|---|---|
 | `uptime` | كل ساعة (`:17`) | بيتأكد إن yallarussi.com و emtehanaty.com و mintkash.com بيرجعوا 200، ولو واحد وقع بيفتح Issue (أو بيعلّق على الـIssue المفتوح لو المشكلة مستمرة) |
 | `mintkash-push` | كل يوم 08:05 القاهرة | بينادي `https://app.mintkash.com/api/push/run?token=...` عشان الإشعارات اليومية تطلع من غير ما حد يفتح التطبيق |
-| `indexnow` | كل يوم 07:40 القاهرة | بياخد أحدث 200 لينك من sitemap كل موقع وبيبعتهم لـ IndexNow |
+| `indexnow` | كل يوم 07:40 القاهرة | بيقرا sitemap الموقعين كامل، وبيبعت **الجديد بس** لـ IndexNow؛ الحالة محفوظة في `indexnow-state.json` (شكلها: `submitted: {url: {indexnow: {code, at}}}`) وبتتكومّت في الريبو بعد كل تشغيل |
 
 ## الأسرار
 
