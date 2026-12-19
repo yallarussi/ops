@@ -193,7 +193,7 @@ def main():
     state["last_run"] = today["date"]
     json.dump(state, open(STATE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(block)
-    if datetime.datetime.now(CAIRO).weekday() == 4:  # Friday
+    if os.environ.get("FORCE_WEEKLY") == "true" or datetime.datetime.now(CAIRO).weekday() == 4:
         open_weekly_issue(weekly_summary(state))
 
 
