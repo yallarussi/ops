@@ -82,12 +82,14 @@ jobs:
       - name: Commit the state file
         run: |
           set -euo pipefail
-          if git diff --quiet -- "$STATE_FILE"; then
-            echo "state unchanged"
-            exit 0
-          fi
           git config user.name "yallarussi"
           git config user.email "contact@yallarussi.com"
           git add "$STATE_FILE"
+          # --cached, not plain diff: a brand new state file is untracked and plain
+          # git diff never sees it, so the first run would silently skip the commit.
+          if git diff --cached --quiet -- "$STATE_FILE"; then
+            echo "state unchanged"
+            exit 0
+          fi
           git commit -m "indexnow: record what was submitted ($(date -u +%Y-%m-%d))"
           git push
