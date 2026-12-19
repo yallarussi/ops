@@ -1,0 +1,50 @@
+name: indexnow
+
+# كل يوم 07:40 بتوقيت القاهرة (05:40 UTC): نبعت أحدث صفحات الموقعين لمحركات البحث.
+on:
+  schedule:
+    - cron: '40 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Submit sitemap URLs to IndexNow
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${INDEXNOW_KEY:-}" ]; then
+            echo "INDEXNOW_KEY is not set in this repository's secrets"
+            exit 1
+          fi
+          for site in https://yallarussi.com https://emtehanaty.com; do
+            host=${site#https://}
+            echo "== $host"
+            curl -sS -m 60 "$site/sitemap.xml" -o /tmp/sitemap.xml
+            grep -o '<loc>[^<]*</loc>' /tmp/sitemap.xml | sed 's|</\?loc>||g' | head -200 > /tmp/urls.txt
+            count=$(wc -l < /tmp/urls.txt)
+            echo "urls: $count"
+            if [ "$count" -eq 0 ]; then
+              echo "no urls found in $site/sitemap.xml"
+              exit 1
+            fi
+            jq -R -s --arg host "$host" --arg key "$INDEXNOW_KEY" \
+              '{host: $host, key: $key, keyLocation: ("https://" + $host + "/" + $key + ".txt"), urlList: (split("\n") | map(select(length > 0)))}' \
+              /tmp/urls.txt > /tmp/body.json
+            code=$(curl -sS -o /tmp/resp.txt -w '%{http_code}' -m 60 \
+              -X POST 'https://api.indexnow.org/indexnow' \
+              -H 'Content-Type: application/json; charset=utf-8' \
+              --data-binary @/tmp/body.json)
+            echo "indexnow HTTP $code"
+            head -c 300 /tmp/resp.txt || true
+            echo
+            if [ "$code" != "200" ] && [ "$code" != "202" ]; then
+              echo "indexnow rejected the submission for $host"
+              exit 1
+            fi
+          done
