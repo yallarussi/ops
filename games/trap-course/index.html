@@ -2,10 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Trap Course</title>
+<title>Snareway</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#070a14">
-<meta name="description" content="Build a trap course, then survive one.">
+<meta name="description" content="Snareway - build a course of traps, then survive one. Three courses against the clock.">
+<meta property="og:title" content="Snareway">
+<meta property="og:description" content="Build a course of traps, then survive one. Three courses against the clock.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{
   --bg:#070a14; --ink:#e9effc; --dim:#8b9ac0; --line:#2a3560;
@@ -168,7 +172,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--bg);co
 <!-- ============ MENU ============ -->
 <div class="panel on" id="p-menu">
   <div class="card">
-    <div class="logo">TRAP<span>COURSE</span></div>
+    <div class="logo">SNARE<span>WAY</span></div>
     <div class="tag">Build it. Then survive it.</div>
     <button class="btn primary" id="btnPlay">Play</button>
     <button class="btn ghost" id="btnDuo">Pass &amp; play &middot; 2 players</button>
@@ -408,25 +412,32 @@ function coin(y, x) { return H({ t: 'coin', y: y, x: x }); }
 
 var COURSES = [
   {
-    name: 'WARM UP', len: 2000, base: 140, accel: 6.5, max: 205, safe: 800,
+    name: 'WARM UP', len: 3200, base: 140, accel: 5.5, max: 190, safe: 1300,
     coach: [
       { y: 0, hold: true, text: '<span class="finger">&#128070;</span> <b>Drag</b> anywhere to steer' },
       { y: 250, text: 'Practice stretch: <b>nothing can kill you</b> here.', dur: 3.2 },
       { y: 520, text: 'Find the <b>gap</b> in the spikes.', dur: 3.0 },
       { y: 680, text: 'Gold coins are <b>fake</b>. They cost you time.', dur: 3.0 },
-      { y: 812, text: '<b>Real traps</b> from here. Go.', dur: 2.4 }
+      { y: 700, text: 'You get one <b>checkpoint</b> on this course.', dur: 2.8 },
+      { y: 1312, text: '<b>Real traps</b> from here. Go.', dur: 2.4 }
     ],
     haz: [
       spike(300, 160, 110), spike(450, 70, 130), spike(600, 250, 130),
       coin(735, 160),
       spike(820, 160, 80), laser(940, 'l', 150), spike(1060, 60, 130),
       spike(1180, 260, 130), laser(1300, 'r', 170), spike(1420, 160, 100),
-      coin(1530, 90), spike(1620, 50, 120), spike(1620, 270, 120),
-      laser(1740, 'l', 180), spike(1860, 160, 150), coin(1950, 240)
+      coin(1530, 90), spike(1620, 50, 120), spike(1620, 280, 100),
+      laser(1740, 'l', 180), spike(1860, 160, 150), coin(1950, 240),
+      spike(2060, 240, 130), laser(2180, 'r', 170), spike(2300, 245, 120),
+      crusher(2420, 120, { amp: 30, spd: 1.0 }), coin(2540, 160),
+      spike(2620, 60, 120), spike(2620, 280, 100),
+      laser(2740, 'l', 190, { phase: 0.4 }), spike(2860, 160, 140),
+      spike(2980, 280, 110),
+      laser(3100, 'r', 180, { phase: 1 })
     ]
   },
   {
-    name: 'NEON DRIFT', len: 2400, base: 160, accel: 7, max: 235, safe: 0,
+    name: 'NEON DRIFT', len: 3800, base: 160, accel: 7, max: 235, safe: 0,
     coach: [{ y: 0, text: 'Faster now. Watch the <b>sliding gaps</b>.', dur: 2.6 }],
     haz: [
       spike(260, 160, 110), laser(380, 'r', 160),
@@ -439,11 +450,18 @@ var COURSES = [
       spike(1680, 160, 130), laser(1800, 'r', 200),
       spike(1920, 70, 140), spike(1920, 280, 80),
       crusher(2040, 120, { amp: 90, spd: 2.4 }), laser(2160, 'l', 180, { phase: 1.2 }),
-      spike(2280, 160, 140)
+      spike(2280, 160, 140),
+      spike(2400, 80, 140), laser(2520, 'l', 200, { phase: 0.7 }),
+      crusher(2640, 110, { amp: 80, spd: 2.0 }),
+      spike(2760, 160, 120, { amp: 60, spd: 1.3 }), coin(2880, 200),
+      spike(2940, 70, 130), spike(2940, 280, 110),
+      laser(3060, 'r', 190, { phase: 1.5 }), crusher(3180, 100, { amp: 90, spd: 2.3 }),
+      spike(3300, 160, 100, { amp: 70, spd: 1.7 }), laser(3420, 'l', 180, { phase: 0.2 }),
+      spike(3540, 70, 140), spike(3540, 270, 110), spike(3660, 160, 130)
     ]
   },
   {
-    name: 'THE GAUNTLET', len: 2800, base: 175, accel: 8, max: 265, safe: 0,
+    name: 'THE GAUNTLET', len: 4400, base: 175, accel: 8, max: 265, safe: 0,
     coach: [{ y: 0, text: 'Everything at once. <b>Good luck.</b>', dur: 2.4 }],
     haz: [
       spike(260, 160, 100), spike(360, 70, 120), spike(360, 250, 120),
@@ -462,7 +480,18 @@ var COURSES = [
       spike(2380, 160, 120, { amp: 70, spd: 2.0 }),
       crusher(2480, 100, { amp: 110, spd: 2.4 }),
       laser(2580, 'l', 200, { phase: 0.9 }),
-      spike(2680, 90, 150), spike(2680, 270, 100), spike(2760, 160, 130)
+      spike(2680, 90, 150), spike(2680, 270, 100), spike(2760, 160, 130),
+      crusher(2880, 100, { amp: 100, spd: 2.5 }), laser(3000, 'r', 200, { phase: 0.6 }),
+      spike(3120, 160, 110, { amp: 80, spd: 1.8 }),
+      spike(3240, 60, 130), spike(3240, 270, 110),
+      laser(3360, 'l', 190, { phase: 1.3 }),
+      crusher(3480, 100, { amp: 110, spd: 2.2, phase: 0.5 }),
+      spike(3600, 160, 90, { amp: 70, spd: 2.1 }), dark(3720, 140),
+      laser(3780, 'r', 210, { phase: 2.4 }),
+      spike(3900, 70, 130), spike(3900, 270, 110),
+      crusher(4020, 110, { amp: 90, spd: 2.7 }), laser(4140, 'l', 200, { phase: 1.0 }),
+      spike(4260, 160, 120, { amp: 60, spd: 1.5 }),
+      spike(4340, 100, 130), spike(4340, 280, 110)
     ]
   }
 ];
@@ -683,6 +712,8 @@ function beginRun() {
   G.alive = true;
   G.dead = false;
   G.deadT = 0;
+  G.cpUsed = false;
+  G.inv = 0;
   G.paused = false;
   G.dim = 0;
   G.shake = 0;
@@ -729,6 +760,7 @@ function releaseHold() {
 
 function hitHazard(h) {
   var c = G.course, b = G.ball;
+  if (G.inv > 0) return;
   if (c.safe && h.y < c.safe) {
     // practice zone: never fatal. Bounce back so the player can steer around it.
     h.hits = (h.hits || 0) + 1;
@@ -746,6 +778,16 @@ function hitHazard(h) {
     sfx('bonk');
     pop(b.x, b.y - 22, 'PRACTICE', '#7fd6ff');
     G.flash = 0.25;
+    return;
+  }
+  if (G.mode === 'solo' && G.ci === 0 && !G.cpUsed) {
+    G.cpUsed = true;
+    G.ball.y = Math.max(120, h.y - 240);
+    G.ball.trail = [];
+    G.inv = 1.5;
+    pop(G.ball.x, G.ball.y - 26, 'CHECKPOINT', '#35e0a1');
+    G.flash = 0.22;
+    sfx('coin');
     return;
   }
   die(h);
@@ -836,7 +878,7 @@ function medalFor(ci, ms) {
   return '';
 }
 // tune after playtesting: [gold, silver, bronze] in ms
-var MEDALS = [[12500, 15500, 20500], [13000, 16500, 21500], [13600, 17000, 22000]];
+var MEDALS = [[20000, 24000, 30000], [21000, 25500, 32000], [21000, 25500, 32000]];
 
 function nextFromTrack() {
   var act = $('btnNext').dataset.act || 'next';
@@ -895,6 +937,7 @@ function stepRun(dt) {
   if (!c) return;
   if (G.hold) { updateCoach(); return; }
   G.t += dt;
+  if (G.inv > 0) G.inv = Math.max(0, G.inv - dt);
   var vy = Math.min(c.base + c.accel * G.t, c.max);
   b.y += vy * dt;
   var dx = b.tx - b.x, mv = 1400 * dt;
