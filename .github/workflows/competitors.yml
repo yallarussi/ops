@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: '20 4 * * *'   # 06:20 Cairo (UTC+2)
   workflow_dispatch:
+    inputs:
+      force_weekly:
+        description: 'Force the weekly summary issue (testing)'
+        type: boolean
+        default: false
 permissions:
   contents: write
   issues: write
@@ -21,6 +26,7 @@ jobs:
         run: python scripts/competitors.py
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FORCE_WEEKLY: ${{ inputs.force_weekly }}
       - name: Commit log and state
         run: |
           git config user.name "yallarussi"
