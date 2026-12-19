@@ -1,0 +1,45 @@
+name: uptime
+
+# كل ساعة: نتأكد إن المواقع بترجع 200، ولو واحد وقع نفتح Issue.
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the sites
+        id: check
+        run: |
+          set -u
+          failed=""
+          for url in https://yallarussi.com/ https://emtehanaty.com/ https://mintkash.com/; do
+            code=$(curl -sS -o /dev/null -L -m 25 -w '%{http_code}' "$url" || echo 000)
+            echo "$url -> $code"
+            if [ "$code" != "200" ]; then
+              failed="$failed $url ($code)"
+            fi
+          done
+          echo "failed=$failed" >> "$GITHUB_OUTPUT"
+
+      - name: Open or update the alert issue
+        if: steps.check.outputs.failed != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FAILED: ${{ steps.check.outputs.failed }}
+        run: |
+          set -euo pipefail
+          when=$(date -u '+%Y-%m-%d %H:%M UTC')
+          existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search 'موقع وقع in:title' --json number --jq '.[0].number // empty')
+          body=$(printf 'الفحص الساعي لقي مشكلة — %s:%s\n\nالفحص بيعيد نفسه كل ساعة، ولو المشكلة فضلت هيتضاف كومنت هنا بدل ما نفتح Issue جديد.' "$when" "$FAILED")
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" --body "لسه واقع — $when:$FAILED"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "موقع وقع" --body "$body"
+          fi
