@@ -1,0 +1,34 @@
+name: competitors-daily
+on:
+  schedule:
+    - cron: '20 4 * * *'   # 06:20 Cairo (UTC+2)
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: competitors-daily
+  cancel-in-progress: false
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Snapshot competitors
+        run: python scripts/competitors.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Commit log and state
+        run: |
+          git config user.name "yallarussi"
+          git config user.email "contact@yallarussi.com"
+          git add competitors-log.md competitors-state.json
+          if git diff --cached --quiet; then
+            echo "no changes"
+          else
+            git commit -m "competitors: daily snapshot $(date -u +%F)"
+            git push
+          fi
