@@ -1,50 +1,93 @@
 name: indexnow
 
-# كل يوم 07:40 بتوقيت القاهرة (05:40 UTC): نبعت أحدث صفحات الموقعين لمحركات البحث.
+# كل يوم 07:40 بتوقيت القاهرة (05:40 UTC): نبعت لمحركات البحث الصفحات اللي لسه
+# ما اتبعتتش. الحالة بتتخزن في indexnow-state.json جوه الريبو، فمفيش تكرار
+# ومفيش صفحة بتنسى.
 on:
   schedule:
     - cron: '40 5 * * *'
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: false
 
 jobs:
   submit:
     runs-on: ubuntu-latest
+    env:
+      INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+      STATE_FILE: indexnow-state.json
     steps:
-      - name: Submit sitemap URLs to IndexNow
-        env:
-          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+      - uses: actions/checkout@v4
+
+      - name: Submit the URLs that were never sent
         run: |
           set -euo pipefail
           if [ -z "${INDEXNOW_KEY:-}" ]; then
             echo "INDEXNOW_KEY is not set in this repository's secrets"
             exit 1
           fi
+          if [ ! -f "$STATE_FILE" ]; then
+            printf '{"updated":null,"submitted":{}}\n' > "$STATE_FILE"
+          fi
+
           for site in https://yallarussi.com https://emtehanaty.com; do
             host=${site#https://}
             echo "== $host"
-            curl -sS -m 60 "$site/sitemap.xml" -o /tmp/sitemap.xml
-            grep -o '<loc>[^<]*</loc>' /tmp/sitemap.xml | sed 's|</\?loc>||g' | head -200 > /tmp/urls.txt
-            count=$(wc -l < /tmp/urls.txt)
-            echo "urls: $count"
-            if [ "$count" -eq 0 ]; then
-              echo "no urls found in $site/sitemap.xml"
-              exit 1
+
+            curl -sS -m 90 "$site/sitemap.xml" -o /tmp/sitemap.xml
+            grep -o '<loc>[^<]*</loc>' /tmp/sitemap.xml | sed 's|</\?loc>||g' | sort -u > /tmp/all.txt
+            echo "in sitemap: $(wc -l < /tmp/all.txt)"
+
+            jq -r '.submitted | keys[]' "$STATE_FILE" | sort -u > /tmp/done.txt
+            comm -23 /tmp/all.txt /tmp/done.txt > /tmp/new.txt
+            new=$(wc -l < /tmp/new.txt)
+            echo "not sent yet: $new"
+            if [ "$new" -eq 0 ]; then
+              echo "nothing new for $host"
+              continue
             fi
-            jq -R -s --arg host "$host" --arg key "$INDEXNOW_KEY" \
-              '{host: $host, key: $key, keyLocation: ("https://" + $host + "/" + $key + ".txt"), urlList: (split("\n") | map(select(length > 0)))}' \
-              /tmp/urls.txt > /tmp/body.json
-            code=$(curl -sS -o /tmp/resp.txt -w '%{http_code}' -m 60 \
-              -X POST 'https://api.indexnow.org/indexnow' \
-              -H 'Content-Type: application/json; charset=utf-8' \
-              --data-binary @/tmp/body.json)
-            echo "indexnow HTTP $code"
-            head -c 300 /tmp/resp.txt || true
-            echo
-            if [ "$code" != "200" ] && [ "$code" != "202" ]; then
-              echo "indexnow rejected the submission for $host"
-              exit 1
-            fi
+
+            rm -f /tmp/batch.*
+            split -l 10000 /tmp/new.txt /tmp/batch.
+            for b in /tmp/batch.*; do
+              jq -R -s --arg host "$host" --arg key "$INDEXNOW_KEY" \
+                '{host: $host, key: $key, keyLocation: ("https://" + $host + "/" + $key + ".txt"), urlList: (split("\n") | map(select(length > 0)))}' \
+                "$b" > /tmp/body.json
+              code=$(curl -sS -o /tmp/resp.txt -w '%{http_code}' -m 120 \
+                -X POST 'https://api.indexnow.org/indexnow' \
+                -H 'Content-Type: application/json; charset=utf-8' \
+                --data-binary @/tmp/body.json)
+              echo "batch $(basename "$b"): $(wc -l < "$b") urls -> HTTP $code"
+              if [ "$code" != "200" ] && [ "$code" != "202" ]; then
+                echo "indexnow rejected the batch:"
+                head -c 300 /tmp/resp.txt || true
+                exit 1
+              fi
+              now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+              jq --arg now "$now" --arg code "$code" --rawfile urls "$b" \
+                '.updated = $now
+                 | .submitted += (($urls | split("\n") | map(select(length > 0))
+                     | map({key: ., value: {indexnow: {code: ($code | tonumber), at: $now}}}))
+                   | from_entries)' \
+                "$STATE_FILE" > /tmp/state.new
+              mv /tmp/state.new "$STATE_FILE"
+            done
           done
+
+      - name: Commit the state file
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- "$STATE_FILE"; then
+            echo "state unchanged"
+            exit 0
+          fi
+          git config user.name "yallarussi"
+          git config user.email "contact@yallarussi.com"
+          git add "$STATE_FILE"
+          git commit -m "indexnow: record what was submitted ($(date -u +%Y-%m-%d))"
+          git push
