@@ -150,6 +150,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--bg);co
 .chip.on i{color:var(--acc2)}
 .buildHint{font-size:11px;color:#6f7ca8;font-weight:600;text-align:center;line-height:1.4}
 </style>
+<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -303,6 +304,158 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--bg);co
 <script>
 'use strict';
 (function () {
+
+/* ======================= CrazyGames SDK bridge ========================
+   One small layer so the game works the same in three places:
+   - on crazygames.com (full SDK: gameplay events, mute, cloud saves, ads)
+   - in their preview tool / localhost (SDK "local": demo ads, same calls)
+   - on our own domain (SDK "disabled" after ~7s: everything falls back
+     to localStorage, no ads, no waiting)
+   ==================================================================== */
+var CG = (function () {
+  var sdk = null, ready = false, env = 'uninitialized', lastMute = false;
+  var queue = [], muteFns = [], readyFns = [], log = [], started = false;
+
+  function S() {
+    try { return (window.CrazyGames && window.CrazyGames.SDK) ? window.CrazyGames.SDK : null; } catch (e) { return null; }
+  }
+  function on() { return ready && (env === 'crazygames' || env === 'local'); }
+  function note(t) {
+    try {
+      var t0 = (window.performance && performance.now) ? performance.now() : 0;
+      log.push(t + ' @' + Math.round(t0));
+      if (log.length > 60) log.shift();
+    } catch (e) {}
+  }
+  function send(name) {
+    /* never report a stop before the first start, or a start twice in a row */
+    if (name === 'gameplayStart') { if (started) return; started = true; }
+    if (name === 'gameplayStop') { if (!started) return; started = false; }
+    if (!on()) { if (queue.length < 40) queue.push(name); return; }
+    note(name);
+    try { sdk.game[name](); } catch (e) {}
+  }
+  function applyMute() {
+    var m = false;
+    if (on()) { try { m = !!(sdk.game && sdk.game.settings && sdk.game.settings.muteAudio); } catch (e) { m = false; } }
+    if (m === lastMute) return;
+    lastMute = m;
+    note('muteAudio=' + m);
+    for (var i = 0; i < muteFns.length; i++) { try { muteFns[i](m); } catch (e) {} }
+  }
+
+  var api = {
+    init: function () {
+      sdk = S();
+      if (!sdk || typeof sdk.init !== 'function') { note('sdk missing'); return; }
+      function fin() {
+        if (ready) return;
+        ready = true;
+        try { env = sdk.environment || 'disabled'; } catch (e) { env = 'disabled'; }
+        note('init env=' + env);
+        if (on()) {
+          try {
+            if (sdk.game && sdk.game.addSettingsChangeListener) sdk.game.addSettingsChangeListener(applyMute);
+          } catch (e) {}
+        }
+        applyMute();
+        var q = queue; queue = [];
+        for (var i = 0; i < q.length; i++) send(q[i]);
+        var rf = readyFns; readyFns = [];
+        for (var j = 0; j < rf.length; j++) { try { rf[j](); } catch (e) {} }
+      }
+      try {
+        var p = sdk.init();
+        if (p && p.then) p.then(fin, fin); else fin();
+      } catch (e) { fin(); }
+      /* the settings listener is not available everywhere; a cheap poll
+         keeps a mid-session mute from the CrazyGames page from being missed */
+      setInterval(function () { if (on()) applyMute(); }, 1000);
+    },
+
+    on: on,
+    env: function () { return env; },
+    onReady: function (fn) { if (ready) { try { fn(); } catch (e) {} } else readyFns.push(fn); },
+
+    /* ---- mute: the CrazyGames setting always wins over the in-game toggle */
+    isMuted: function () {
+      if (!on()) return false;
+      try { return !!(sdk.game && sdk.game.settings && sdk.game.settings.muteAudio); } catch (e) { return false; }
+    },
+    onMute: function (fn) { muteFns.push(fn); if (lastMute) { try { fn(true); } catch (e) {} } },
+
+    /* ---- lifecycle events (queued until the SDK is ready) ---- */
+    loadingStart: function () { send('loadingStart'); },
+    loadingStop: function () { send('loadingStop'); },
+    gameplayStart: function () { send('gameplayStart'); },
+    gameplayStop: function () { send('gameplayStop'); },
+    happytime: function () {
+      if (!on()) return;
+      note('happytime');
+      try { sdk.game.happytime(); } catch (e) {}
+    },
+
+    /* ---- saves: cloud data module, mirrored to localStorage ---- */
+    get: function (k) {
+      if (on()) { try { var v = sdk.data.getItem(k); if (v !== null && typeof v !== 'undefined') return v; } catch (e) {} }
+      try { return localStorage.getItem(k); } catch (e) { return null; }
+    },
+    set: function (k, v) {
+      if (on()) { try { sdk.data.setItem(k, String(v)); } catch (e) {} }
+      try { localStorage.setItem(k, String(v)); } catch (e) {}
+    },
+
+    /* ---- player locale: SDK systemInfo, else the browser ---- */
+    locale: function () {
+      if (on()) {
+        try {
+          var si = sdk.user && sdk.user.systemInfo;
+          if (si && si.locale) return String(si.locale).toLowerCase();
+        } catch (e) {}
+      }
+      var n = navigator.language || navigator.userLanguage || 'en';
+      return String(n).toLowerCase();
+    },
+
+    /* ---- one midgame ad at a run/level boundary; never blocks the game ---- */
+    ad: function (cbs) {
+      cbs = cbs || {};
+      var done = false;
+      function fin(why) {
+        if (done) return;
+        done = true;
+        note('ad:' + why);
+        try { if (cbs.done) cbs.done(why); } catch (e) {}
+      }
+      if (!on()) { fin('skip'); return; }
+      note('ad:request');
+      try {
+        sdk.ad.requestAd('midgame', {
+          adStarted: function () { note('ad:started'); try { if (cbs.start) cbs.start(); } catch (e) {} },
+          adFinished: function () { try { if (cbs.end) cbs.end(); } catch (e) {} fin('finished'); },
+          adError: function (err) {
+            note('ad:error ' + (err && err.code ? err.code : 'other'));
+            try { if (cbs.end) cbs.end(); } catch (e) {}
+            fin('error');
+          }
+        });
+      } catch (e) { fin('throw'); }
+    }
+  };
+
+  try {
+    window.__CG = {
+      state: function () {
+        return { ready: ready, env: env, muted: api.isMuted(), queued: queue.slice(), log: log.slice() };
+      },
+      log: log
+    };
+  } catch (e) {}
+
+  api.loadingStart();
+  api.init();
+  return api;
+})();
 /* ==========================================================================
    TRAP COURSE - one file, no engine, no external assets, no network calls.
    1 constants  2 helpers  3 storage  4 audio  5 hazards & courses
@@ -339,7 +492,7 @@ function hitRect(b, x, y, w, h) {
 var store = { best: [null, null, null], total: null, muted: false, duo: [0, 0] };
 function loadStore() {
   try {
-    var raw = localStorage.getItem(LS_KEY);
+    var raw = CG.get(LS_KEY);
     if (!raw) return;
     var o = JSON.parse(raw);
     if (o && o.best && o.best.length === 3) store.best = o.best.map(function (v) {
@@ -351,7 +504,7 @@ function loadStore() {
   } catch (e) { /* private mode: keep in memory */ }
 }
 function saveStore() {
-  try { localStorage.setItem(LS_KEY, JSON.stringify(store)); } catch (e) {}
+  CG.set(LS_KEY, JSON.stringify(store));
 }
 
 /* ---------------------------- 4. audio ----------------------------------- */
@@ -366,7 +519,7 @@ function ac() {
   return AC;
 }
 function tone(freq, dur, type, vol, slide) {
-  if (muted) return;
+  if (muted || CG.isMuted()) return;
   var a = ac(); if (!a) return;
   var t0 = a.currentTime;
   var o = a.createOscillator(), g = a.createGain();
@@ -380,7 +533,7 @@ function tone(freq, dur, type, vol, slide) {
   o.start(t0); o.stop(t0 + dur + 0.02);
 }
 function noiseBurst(dur, vol) {
-  if (muted) return;
+  if (muted || CG.isMuted()) return;
   var a = ac(); if (!a) return;
   var n = Math.max(1, Math.floor(a.sampleRate * dur));
   var buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
@@ -392,7 +545,7 @@ function noiseBurst(dur, vol) {
   src.start();
 }
 function sfx(name) {
-  if (muted) return;
+  if (muted || CG.isMuted()) return;
   if (name === 'hit') { tone(190, 0.26, 'sawtooth', 0.24, 46); noiseBurst(0.2, 0.26); }
   else if (name === 'bonk') { tone(240, 0.12, 'triangle', 0.14, 150); }
   else if (name === 'coin') { tone(760, 0.07, 'square', 0.1); tone(1180, 0.1, 'square', 0.09, null); }
@@ -401,6 +554,11 @@ function sfx(name) {
   else if (name === 'clear') { [523, 659, 784, 1046].forEach(function (f, i) { setTimeout(function () { tone(f, 0.18, 'sine', 0.15); }, i * 85); }); }
   else if (name === 'fail') { [392, 330, 262].forEach(function (f, i) { setTimeout(function () { tone(f, 0.22, 'triangle', 0.14); }, i * 100); }); }
 }
+CG.onMute(function (m) {
+  updateMuteBtn();
+  if (!AC) return;
+  try { if (m) AC.suspend(); else if (AC.state === 'suspended') AC.resume(); } catch (e) {}
+});
 
 /* ---------------------------- 5. hazards & courses ----------------------- */
 function H(o) { return o; }
@@ -681,6 +839,7 @@ function menuBest() {
 }
 
 function goMenu() {
+  CG.gameplayStop();
   G.screen = 'menu';
   G.paused = false;
   G.course = null;
@@ -733,6 +892,7 @@ function beginRun() {
   showCoach();
   acc = 0;
   lastFrame = 0;
+  CG.gameplayStart();
 }
 function showCoach() {
   if (!G.coach) { coachBox(null); return; }
@@ -812,6 +972,7 @@ function showDead() {
   G.screen = 'dead';
   var c = G.course;
   $('deadSub').textContent = 'You made it ' + pct(G.ball.y / c.len) + '% of the way.';
+  CG.gameplayStop();
   panel('p-dead');
   hud(false);
   coachBox(null);
@@ -824,6 +985,7 @@ function retryRun() {
 }
 
 function finishRun() {
+  CG.gameplayStop();
   G.alive = false;
   var ms = G.t * 1000;
   sfx('clear');
@@ -885,7 +1047,15 @@ function nextFromTrack() {
   sfx('click');
   if (act === 'backbuild') { openBuild(true); return; }
   if (act === 'build') { openBuild(false); return; }
-  if (G.ci < 2) { loadCourse(G.ci + 1); return; }
+  if (G.ci < 2) {
+    var nextCi = G.ci + 1;
+    CG.ad({
+      start: function () { if (AC) { try { AC.suspend(); } catch (e) {} } },
+      end: function () { if (AC && !muted && !CG.isMuted()) { try { AC.resume(); } catch (e) {} } },
+      done: function () { loadCourse(nextCi); }
+    });
+    return;
+  }
   showSummary();
 }
 function showSummary() {
@@ -903,6 +1073,7 @@ function showSummary() {
   var gold = 0;
   for (var j = 0; j < 3; j++) if (G.courseTimes[j] != null && G.courseTimes[j] <= MEDALS[j][0]) gold++;
   $('sumMedal').textContent = gold === 3 ? 'ALL GOLD' : (gold + ' / 3 GOLD');
+  if (gold === 3) CG.happytime();
   $('sumMedal').className = 'medal ' + (gold === 3 ? 'gold' : '');
   panel('p-summary');
   hud(false);
@@ -1700,8 +1871,8 @@ function showCustomResult(ms) {
 function togglePause() {
   if (G.screen !== 'run') return;
   G.paused = !G.paused;
-  if (G.paused) { panel('p-pause'); hud(false); }
-  else { panel(null); hud(true); lastFrame = 0; }
+  if (G.paused) { panel('p-pause'); hud(false); CG.gameplayStop(); }
+  else { panel(null); hud(true); lastFrame = 0; CG.gameplayStart(); }
   sfx('click');
 }
 
@@ -1754,8 +1925,9 @@ function doShare() {
 
 /* ---------------------------- 18. wiring & boot -------------------------- */
 function updateMuteBtn() {
-  $('btnMute').textContent = muted ? '\u2715' : '\u266a';
-  $('btnMute').setAttribute('aria-label', muted ? 'Unmute' : 'Mute');
+  var off = muted || CG.isMuted();
+  $('btnMute').textContent = off ? '\u2715' : '\u266a';
+  $('btnMute').setAttribute('aria-label', off ? 'Unmute' : 'Mute');
 }
 function wire() {
   $('btnPlay').addEventListener('click', function () { startSolo(); });
@@ -1772,6 +1944,7 @@ function wire() {
   $('btnRestart').addEventListener('click', function () { G.paused = false; panel(null); beginRun(); });
   $('btnQuit').addEventListener('click', function () { G.paused = false; goMenu(); });
   $('btnMute').addEventListener('click', function () {
+    if (CG.isMuted()) { toast('Sound is off on CrazyGames'); return; }
     muted = !muted; store.muted = muted; saveStore(); updateMuteBtn();
     if (!muted) sfx('click');
   });
@@ -1811,6 +1984,16 @@ function boot() {
   goMenu();
   if (tryLoadShared()) { /* shared course panel is showing */ }
   rafId = requestAnimationFrame(frame);
+  CG.loadingStop();
+  if (CG.on()) { $('btnMute').style.display = 'none'; }   /* CrazyGames owns mute there */
+  CG.onReady(function () { if (CG.on()) { $('btnMute').style.display = 'none'; } });
+  CG.onReady(function () {
+    if (!CG.on()) return;              /* cloud save only exists on CrazyGames */
+    loadStore();                       /* pick up best times stored on the account */
+    muted = !!store.muted;
+    updateMuteBtn();
+    if (G.screen === 'menu') menuBest();
+  });
 }
 
 /* ---------------------------- 19. test hooks ----------------------------- */
