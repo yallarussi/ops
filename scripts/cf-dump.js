@@ -46,6 +46,7 @@ for (const [name, z] of Object.entries(ZONES)) {
     eg_user_agents: (egUa.groups || []).map((g) => ({n: g.count, v: g.dimensions.userAgent})),
     eg_ips: (egIp.groups || []).map((g) => ({n: g.count, v: g.dimensions.clientIP})),
     referers: (referer.groups || []).map((g) => ({n: g.count, v: g.dimensions.referer})),
+    referer_error: referer.error ? (referer.error[0] || 'referer unavailable') : null,
   };
 }
 return out;
