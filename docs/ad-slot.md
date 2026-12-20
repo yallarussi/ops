@@ -44,8 +44,10 @@ python3 scripts/ad-slot.py apply <site-dir> --key … --insert-if-missing --excl
 ```
 
 - yallarussi: `app` — the 7-day drill. Nothing between the reader and the drill.
-- emtehanaty: `exams` — the paper pages a student opens to download the file. No ad between the
-  student and the exam file.
+- emtehanaty: `w` — the `/w/emt-…` paper pages (891 of the 1,688 sitemap urls) are the page a
+  student opens to get the exam file. No ad between the student and the exam file. That leaves
+  about 797 pages that can carry one: the `/g/` grade and subject hubs, `/bac/`, `/study/`,
+  `/special-needs/`, `/dates/`, `/about/`, `/contact/`, `/rights/` and the home page.
 
 `check` takes the same flag and skips those paths, so the excluded pages are neither filled nor
 counted as missing.
