@@ -202,15 +202,21 @@ def scene_phrase(ru, tr, ar, section, emphasize=False):
     return img.convert("RGB")
 
 
-def scene_cta(line1, line2, line3):
+def scene_cta(line1, line2="", line3=""):
     img = background()
     d = ImageDraw.Draw(img)
-    y = int(H * 0.36)
+    parts = []
     l1, f1, lh1 = fit(d, line1, lambda s: cairo(s, 800), start=220, floor=120, max_lines=2)
-    y = draw_block(img, l1, f1, lh1, y, PAPER) + 40
-    y = rule(img, y, width=240, color=GOLD, thickness=10) + 76
-    l2, f2, lh2 = fit(d, line2, lambda s: serif(s), start=150, floor=88, direction="ltr", max_lines=1)
-    y = draw_block(img, l2, f2, lh2, y, GOLD, direction="ltr") + 56
-    l3, f3, lh3 = fit(d, line3, lambda s: cairo(s, 600), start=96, floor=62, max_lines=2)
-    draw_block(img, l3, f3, lh3, y, MUTED)
-    return img
+    parts.append((l1, f1, lh1, PAPER, "rtl", 0))
+    parts.append(("rule", 240, GOLD, 10, 135))
+    if line2:
+        l2, f2, lh2 = fit(d, line2, lambda s: serif(s), start=150, floor=88, direction="ltr", max_lines=1)
+        parts.append((l2, f2, lh2, GOLD, "ltr", 70))
+    if line3:
+        l3, f3, lh3 = fit(d, line3, lambda s: cairo(s, 600), start=96, floor=62, max_lines=2)
+        parts.append((l3, f3, lh3, MUTED, "rtl", 56))
+    layer, h = _block_layer(parts)
+    top = int(H * 0.44) - h // 2
+    img = img.convert("RGBA")
+    img.alpha_composite(layer, (0, max(0, top)))
+    return img.convert("RGB")

@@ -1,0 +1,14 @@
+{
+  "id": "13-where-toilet",
+  "source": "yalla-russi",
+  "section": "في المطار",
+  "ru": "Где туалет?",
+  "tr": "گْدْيِ تُوَلْيِتْ",
+  "ar": "فين الحمام؟",
+  "hook": "أكتر سؤال بيسأله السايح، وأسهل جملة تتقال.",
+  "audio": "https://yallarussi.com/audio/ap34.mp3",
+  "cta": [
+    "مسار سبع أيام",
+    "yallarussi.com"
+  ]
+}

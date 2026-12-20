@@ -41,7 +41,7 @@ def fetch_audio(url, path):
 def build(spec, keep_cards=False):
     os.makedirs(OUT, exist_ok=True)
     sid = spec["id"]
-    cta = spec.get("cta") or ["سبع أيام كاملة", "yallarussi.com", "مجاناً ومن غير تسجيل"]
+    cta = spec.get("cta") or ["مسار سبع أيام", "yallarussi.com"]
     scenes = [
         ("hook", cards.scene_hook(spec["hook"], spec.get("section"))),
         ("phrase", cards.scene_phrase(spec["ru"], spec["tr"], spec.get("ar", ""), spec.get("section", ""))),
