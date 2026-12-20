@@ -22,10 +22,10 @@ CSS_LINE = ('.ad-inner:not(:has(iframe)) { background: #f7f7f7; border: 1px soli
 CSS_ANCHOR = re.compile(r'^\.ad-inner\{[^}]*\}\s*$', re.M)
 
 
-def block(key):
+def block(key, width=300, height=250):
     return ('<script>\n'
-            f"  atOptions = {{ 'key' : '{key}', 'format' : 'iframe', 'height' : 250, 'width' : 300, "
-            "'params' : {} };\n"
+            f"  atOptions = {{ 'key' : '{key}', 'format' : 'iframe', 'height' : {height}, "
+            f"'width' : {width}, 'params' : {{}} }};\n"
             '</script>\n'
             f'<script data-cfasync="false" src="https://bauval.org/22/{key}"></script>')
 
@@ -55,7 +55,7 @@ def has_loader(s, key):
     return f'bauval.org/22/{key}' in s
 
 
-def apply(root, key, insert_if_missing):
+def apply(root, key, insert_if_missing, width=300, height=250):
     filled = already = inserted = missing = 0
     for p in pages(root):
         s = open(p, encoding='utf-8', errors='replace').read()
@@ -64,10 +64,10 @@ def apply(root, key, insert_if_missing):
             continue
         m = re.search(r'<div class="ad-inner">\s*(<!--.*?-->)?\s*</div>', s, re.S)
         if m:
-            s = s[:m.start()] + '<div class="ad-inner">' + block(key) + '</div>' + s[m.end():]
+            s = s[:m.start()] + '<div class="ad-inner">' + block(key, width, height) + '</div>' + s[m.end():]
             filled += 1
         elif insert_if_missing and '</main>' in s:
-            slot = (SLOT_OPEN + block(key) + '</div></div>')
+            slot = (SLOT_OPEN + block(key, width, height) + '</div></div>')
             s = s.replace('</main>', slot + '\n</main>', 1)
             inserted += 1
         else:
@@ -144,13 +144,17 @@ if __name__ == '__main__':
     ap.add_argument('root')
     ap.add_argument('--key', required=True)
     ap.add_argument('--insert-if-missing', action='store_true')
+    ap.add_argument('--width', type=int, default=300,
+                    help='banner width from the Adsterra unit (320 for mintkash)')
+    ap.add_argument('--height', type=int, default=250,
+                    help='banner height from the Adsterra unit (50 for mintkash)')
     ap.add_argument('--exclude', default='',
                     help='comma separated path prefixes that must never carry an ad, '
                          'e.g. app/ for the drill path')
     a = ap.parse_args()
     EXCLUDE[:] = [x.strip().rstrip('/') for x in a.exclude.split(',') if x.strip()]
     if a.action == 'apply':
-        apply(a.root, a.key, a.insert_if_missing)
+        apply(a.root, a.key, a.insert_if_missing, a.width, a.height)
     elif a.action == 'revert':
         revert(a.root, a.key)
     else:
