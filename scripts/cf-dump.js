@@ -25,6 +25,7 @@ async function gql(query, vars) {
 
 const TOTALS = 'query($z:String!,$d:Date){viewer{zones(filter:{zoneTag:$z}){httpRequests1dGroups(limit:2,filter:{date_geq:$d,date_leq:$d}){dimensions{date} sum{requests pageViews bytes} uniq{uniques}}}}}';
 const DIM = (dim, limit) => 'query($z:String!,$s:Time,$u:Time){viewer{zones(filter:{zoneTag:$z}){httpRequestsAdaptiveGroups(limit:' + limit + ',filter:{datetime_geq:$s,datetime_leq:$u},orderBy:[count_DESC]){count dimensions{' + dim + '}}}}}';
+const DIM_EG = (dim, limit) => 'query($z:String!,$s:Time,$u:Time){viewer{zones(filter:{zoneTag:$z}){httpRequestsAdaptiveGroups(limit:' + limit + ',filter:{datetime_geq:$s,datetime_leq:$u,clientCountryName:"EG"},orderBy:[count_DESC]){count dimensions{' + dim + '}}}}}';
 
 const out = {day: DAY, sites: {}};
 for (const [name, z] of Object.entries(ZONES)) {
@@ -33,12 +34,18 @@ for (const [name, z] of Object.entries(ZONES)) {
   const ip = await gql(DIM('clientIP', 20), {z, s: since, u: until});
   const cc = await gql(DIM('clientCountryName', 50), {z, s: since, u: until});
   const path = await gql(DIM('clientRequestPath', 60), {z, s: since, u: until});
+  const egUa = await gql(DIM_EG('userAgent', 200), {z, s: since, u: until});
+  const egIp = await gql(DIM_EG('clientIP', 200), {z, s: since, u: until});
+  const referer = await gql(DIM('referer', 60), {z, s: since, u: until});
   out.sites[name] = {
     totals: (t.zone && t.zone.httpRequests1dGroups) || [],
     user_agents: (ua.groups || []).map((g) => ({n: g.count, v: g.dimensions.userAgent})),
     ips: (ip.groups || []).map((g) => ({n: g.count, v: g.dimensions.clientIP})),
     countries: (cc.groups || []).map((g) => ({n: g.count, v: g.dimensions.clientCountryName})),
     paths: (path.groups || []).map((g) => ({n: g.count, v: g.dimensions.clientRequestPath})),
+    eg_user_agents: (egUa.groups || []).map((g) => ({n: g.count, v: g.dimensions.userAgent})),
+    eg_ips: (egIp.groups || []).map((g) => ({n: g.count, v: g.dimensions.clientIP})),
+    referers: (referer.groups || []).map((g) => ({n: g.count, v: g.dimensions.referer})),
   };
 }
 return out;
