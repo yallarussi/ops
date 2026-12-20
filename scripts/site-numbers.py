@@ -106,6 +106,10 @@ def api_dump(token, day):
     return out
 
 
+SEARCH_REFERRERS = ('google.', 'bing.', 'yandex.', 'duckduckgo.', 'search.yahoo', 'ahrefs')
+SOCIAL_REFERRERS = ('facebook.', 'instagram.', 't.co', 'twitter.', 'x.com', 'tiktok.', 'linkedin.', 'telegram', 'whatsapp')
+
+
 def summarise(site):
     totals = (site.get('totals') or [{}])[0] or {}
     s = totals.get('sum') or {}
@@ -119,6 +123,22 @@ def summarise(site):
     top_pages = [{'path': x['v'], 'count': x['n']}
                  for x in (site.get('paths') or []) if not is_noise(x['v'])][:3]
     top_ours = sorted([x for x in uas if bucket(x['v']) == 'ours'], key=lambda x: -x['n'])[:5]
+
+    # Egypt only: the same four buckets, so the audience number can never hide a bot
+    eg_uas = site.get('eg_user_agents') or []
+    eg_sum = {'ours': 0, 'tooling': 0, 'bot': 0, 'human': 0}
+    for x in eg_uas:
+        eg_sum[bucket(x['v'])] += x['n']
+    eg_ips = site.get('eg_ips') or []
+
+    # referrers: who sent people, split from search engines and social
+    refs = site.get('referers') or []
+    direct = sum(x['n'] for x in refs if not (x['v'] or '').strip())
+    search = sum(x['n'] for x in refs if any(k in (x['v'] or '').lower() for k in SEARCH_REFERRERS))
+    social = sum(x['n'] for x in refs if any(k in (x['v'] or '').lower() for k in SOCIAL_REFERRERS))
+    other = [{'referer': x['v'], 'requests': x['n']} for x in refs
+             if (x['v'] or '').strip()
+             and not any(k in (x['v'] or '').lower() for k in SEARCH_REFERRERS + SOCIAL_REFERRERS)][:5]
     return {
         'raw': {'uniques': u.get('uniques'), 'pageviews': s.get('pageViews'),
                 'requests': s.get('requests'), 'bytes': s.get('bytes')},
@@ -127,6 +147,11 @@ def summarise(site):
         'not_human': {'tooling': sums['tooling'], 'bots_and_crawlers': sums['bot']},
         'counted_requests': counted,
         'egypt_requests': egypt,
+        'egypt_breakdown': {'ours': eg_sum['ours'], 'tooling': eg_sum['tooling'],
+                            'bots': eg_sum['bot'], 'human': eg_sum['human'],
+                            'distinct_ips_seen': len(eg_ips)},
+        'referrers': {'direct': direct, 'search_engines': search, 'social': social, 'other': other},
+        'countries': {x['v']: x['n'] for x in (site.get('countries') or [])},
         'top_pages': top_pages,
         'top_our_agents': [{'agent': x['v'][:60], 'requests': x['n']} for x in top_ours],
     }
@@ -147,13 +172,37 @@ def main():
         dump = api_dump(token, day)
         source = 'Cloudflare zone analytics API'
 
+    # countries never seen before in any earlier numbers file
+    seen_countries = set()
+    if os.path.isdir('numbers'):
+        for fn in sorted(os.listdir('numbers')):
+            if not fn.endswith('.json') or fn == 'latest.json' or fn.startswith(day):
+                continue
+            try:
+                old = json.load(open(os.path.join('numbers', fn), encoding='utf-8'))
+            except Exception:
+                continue
+            for site_rec in (old.get('sites') or {}).values():
+                seen_countries |= set((site_rec.get('countries') or {}).keys())
+
     out = {'date': day,
            'generated_at': datetime.datetime.now(CAIRO).isoformat(timespec='seconds'),
+           'units': {
+               'raw.requests': 'HTTP requests (any file: html, css, js, json, pdf)',
+               'raw.uniques': "Cloudflare's unique visitors for the day (approximate, includes bots)",
+               'ours': 'requests whose user agent is one of our own tools',
+               'human': 'requests that are not ours, not an HTTP client, not a known bot - an estimate, not a person count',
+               'egypt_requests': 'HTTP requests from Egypt',
+               'egypt_breakdown.human': 'Egypt requests that look like a person; still a request count, not people',
+               'referrers': 'requests by the referring site',
+           },
            'source': source,
            'caveat': 'raw counts include our own tools and crawlers. human = requests that are not ours, '
                      'not an HTTP client, and not a known bot. egypt_requests is the audience signal. '
                      'Search crawlers (Ahrefs, GPTBot, Bing, Yandex) count as not-human but must not be blocked.',
            'sites': {name: summarise(site) for name, site in dump['sites'].items()}}
+    for rec in out['sites'].values():
+        rec['new_countries'] = sorted(set((rec.get('countries') or {}).keys()) - seen_countries) if seen_countries else []
     os.makedirs('numbers', exist_ok=True)
     blob = json.dumps(out, ensure_ascii=False, indent=1)
     open(os.path.join('numbers', f'{day}.json'), 'w', encoding='utf-8').write(blob + '\n')
