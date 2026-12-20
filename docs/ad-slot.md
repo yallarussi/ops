@@ -1,48 +1,80 @@
-# Ad slot on emtehanaty — install and removal
+# Banner slot — install, check, remove
 
-The slot already exists on every page: `<div class="ad-inner">` with an `ADSTERRA-SLOT` comment,
-inside a `.ad-slot` that `assets/style.css` keeps `display:none` until a `<script>` sits inside
-`.ad-inner`. So filling it shows the slot, and removing the scripts hides it again.
+One 300x250 banner slot per page. Banner and native only. No popunder anywhere, on any site:
+it takes the tap that opens the exam file, and it puts the AdSense appeal at risk.
 
-## Install (before a deploy)
+The key is passed on the command line, never baked into the script:
+
+```
+cdc55be282990331532c8097cbfca736
+```
+
+That key is the one that actually served: it is in the yallarussi/site history, commit `990313d`
+("Mirror of live yallarussi.com (2026-12-20)"), on 3,046 pages, and commit `ca8c374` removed it.
+The `48ccd67ad2223a1a03cfc9fc9bf06224` in the earlier draft of this doc is a different key that
+never served. Use the `cdc55be2...` one.
+
+## Install
 
 ```bash
-python3 scripts/ad-slot.py apply <site-dir>
-python3 scripts/ad-slot.py check <site-dir>     # every page should show "with ad loader"
+python3 scripts/ad-slot.py apply <site-dir> --key cdc55be282990331532c8097cbfca736 --insert-if-missing
+python3 scripts/ad-slot.py check <site-dir> --key cdc55be282990331532c8097cbfca736   # exit 1 if any page lacks it
 ```
 
-`apply` replaces the comment inside `.ad-inner` on every `.html` page with the two Adsterra
-script tags, and adds one CSS line after the existing `.ad-inner` rule:
+`apply` fills an existing `.ad-inner` slot, and with `--insert-if-missing` adds
 
-```css
-.ad-inner:not(:has(iframe)) { background: #f7f7f7; border: 1px solid #ececec; border-radius: 8px; }
+```html
+<div class="ad-slot"><div class="ad-inner"> …two scripts… </div></div>
 ```
 
-One unit per page only: `atOptions` is a global and two units break both.
-The popunder unit `32967382` is deliberately not installed — a popunder takes the tap that opens the exam file.
+just before `</main>` on pages that have no slot at all. A rebuild that regenerates pages from
+templates drops the slot; this is what puts it back without editing every template.
 
-## Remove (the revert)
+`check` is the regression test and belongs in the deploy lane: a page that should carry the unit
+and does not makes it exit 1, and so does a page carrying two units (`atOptions` is a global, two
+units break both). Wire it as the last step before a deploy, and on a schedule against the live
+sitemap after.
+
+## Pages that must never carry an ad
+
+`--exclude` takes comma-separated path prefixes:
 
 ```bash
-python3 scripts/ad-slot.py revert <site-dir>
+python3 scripts/ad-slot.py apply <site-dir> --key … --insert-if-missing --exclude app
 ```
 
-That deletes the two script tags inside `.ad-inner`, puts the placeholder comment back, and removes
-the CSS line. Removing the scripts alone is enough to hide the slot, because `.ad-slot` is
-`display:none` unless `.ad-inner` contains a `<script>`.
+- yallarussi: `app` — the 7-day drill. Nothing between the reader and the drill.
+- emtehanaty: `exams` — the paper pages a student opens to download the file. No ad between the
+  student and the exam file.
 
-The exact one-line revert, if you are editing by hand: in every page, delete the two `<script>`
-tags inside `<div class="ad-inner">` — the `atOptions` one and the
-`bauval.org/22/48ccd67ad2223a1a03cfc9fc9bf06224` one. The page returns to its previous state.
+`check` takes the same flag and skips those paths, so the excluded pages are neither filled nor
+counted as missing.
 
-Tested 2026-12-20 on 5 live pages (home, grade hub, subject page, /dates/, a paper page):
-`apply` filled 5/5 and added the CSS line; `apply` then `revert` returned all 5 pages and the
-stylesheet byte-identical to the originals.
+## Remove
+
+```bash
+python3 scripts/ad-slot.py revert <site-dir> --key cdc55be282990331532c8097cbfca736
+```
+
+That deletes the two script tags, puts the placeholder comment back, and removes the CSS line.
+The page returns to its previous state.
+
+## Tested 2026-12-20
+
+On the full yallarussi site source (`/tmp/site-clone`, 3,110 html files):
+
+- `apply --insert-if-missing --exclude app` → 3,109 pages filled, 0 already had it, 0 without
+  `</main>`; `app/index.html` left clean.
+- `check` → `pages: 3109 with the ad unit: 3109 missing: 0 more than one: 0`, exit 0.
+- `revert` → 3,109 reverted, and `diff -r` against the pristine clone is empty: byte-identical.
+- `check` on the reverted tree → exit 1, as it must.
 
 ## After deploying, verify on the served HTML, not the build
 
-1. `curl -s https://emtehanaty.com/ | grep -c bauval.org` → 1 (the loader is in the served HTML).
-2. In a browser: `.ad-inner` contains an `<iframe>` with height >= 250 and the slot is not collapsed.
+1. `curl -s https://<site>/ | grep -c bauval.org` → 1.
+2. In a browser: `.ad-inner` holds an `<iframe>` at height >= 250 and the slot is not collapsed.
 3. A 360px mobile screenshot, and look at the ad itself.
 4. If the ad is gambling, casino or adult: run `revert` and redeploy. That is the one case that
-   does not wait for approval — a casino banner on a school exam site is not a revenue question.
+   does not wait for approval.
+
+A slot count is readiness, not income. Never report a filled slot as revenue.
