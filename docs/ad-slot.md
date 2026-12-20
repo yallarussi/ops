@@ -1,24 +1,32 @@
-# Banner slot — install, check, remove
+# Ad slot — the mechanism, and why it is empty
 
-One 300x250 banner slot per page. Banner and native only. No popunder anywhere, on any site:
-it takes the tap that opens the exam file, and it puts the AdSense appeal at risk.
+**No network is approved. The slots stay empty.** This doc records the tool, the placement rules
+and the reason the first network was pulled, so the next person does not repeat it.
 
-The key is passed on the command line, never baked into the script:
+## Why Adsterra is out (2026-12-20)
 
-```
-cdc55be282990331532c8097cbfca736
-```
+The sprint pulled it at 15:28, not for policy, for the creative: **Adsterra served a fake-Chrome
+ad** ("your browser needs updating") to hospitality workers who came to learn a language. At
+0.06–0.13 per thousand that earned **one cent across 190 impressions**. One cent is not worth
+showing a person a lie.
 
-That key is the one that actually served: it is in the yallarussi/site history, commit `990313d`
-("Mirror of live yallarussi.com (2026-12-20)"), on 3,046 pages, and commit `ca8c374` removed it.
-The `48ccd67ad2223a1a03cfc9fc9bf06224` in the earlier draft of this doc is a different key that
-never served. Use the `cdc55be2...` one.
+So the rule for the next network: **it must vet creative before it reaches a page, and it must
+have a written creative policy we can read.** AdSense, if the appeal lands, is that network.
+If it does not, find one with a written policy and show the policy before any code ships.
 
-## Install
+The unit that served (`cdc55be282990331532c8097cbfca736`, yallarussi/site commit `990313d`,
+removed in `ca8c374`) is recorded here only so nobody "rediscovers" it and thinks it is new.
+**Do not deploy it.**
+
+## What is still worth keeping
+
+The tool, the check and the full-corpus test. That half is done and it is the half that stops the
+next rebuild from silently losing a slot.
 
 ```bash
-python3 scripts/ad-slot.py apply <site-dir> --key cdc55be282990331532c8097cbfca736 --insert-if-missing
-python3 scripts/ad-slot.py check <site-dir> --key cdc55be282990331532c8097cbfca736   # exit 1 if any page lacks it
+python3 scripts/ad-slot.py apply  <site-dir> --key <key> --insert-if-missing [--exclude app]
+python3 scripts/ad-slot.py check  <site-dir> --key <key> [--exclude app]   # exit 1 = fail the deploy
+python3 scripts/ad-slot.py revert <site-dir> --key <key>
 ```
 
 `apply` fills an existing `.ad-inner` slot, and with `--insert-if-missing` adds
@@ -28,55 +36,43 @@ python3 scripts/ad-slot.py check <site-dir> --key cdc55be282990331532c8097cbfca7
 ```
 
 just before `</main>` on pages that have no slot at all. A rebuild that regenerates pages from
-templates drops the slot; this is what puts it back without editing every template.
+templates drops the slot; this puts it back without editing every template.
 
-`check` is the regression test and belongs in the deploy lane: a page that should carry the unit
-and does not makes it exit 1, and so does a page carrying two units (`atOptions` is a global, two
-units break both). Wire it as the last step before a deploy, and on a schedule against the live
-sitemap after.
+`check` is the regression test and belongs in the deploy lane as the last step: a page that should
+carry the unit and does not makes it exit 1, and so does a page carrying two units (`atOptions` is
+a global, two units break both). `--exclude` takes comma-separated path prefixes that must never
+carry an ad, and `check` skips the same paths.
 
-## Pages that must never carry an ad
+Tested 2026-12-20 on the full yallarussi source (3,110 html files): `apply --insert-if-missing
+--exclude app` filled 3,109 pages and left `app/index.html` clean; `check` reported 0 missing and
+0 duplicated; `revert` then `diff -r` against the pristine clone was empty — byte-identical.
 
-`--exclude` takes comma-separated path prefixes:
+## Placement rules
 
-```bash
-python3 scripts/ad-slot.py apply <site-dir> --key … --insert-if-missing --exclude app
-```
+- **emtehanaty `/w/…` paper pages: below the download, never above it.** Those 891 pages are the
+  only pages with real traffic, so they are not excluded — but a student landing there wants the
+  paper, and an ad above the download is a tax on a student. Below it, they scroll past it on the
+  way to the next thing or they do not see it at all. Both are fine. Above is not.
+- **yallarussi `/app/` (the 7-day drill): no ad at all.** Nothing between the reader and the drill.
+  `--exclude app`.
+- One unit per page. Never two.
 
-- yallarussi: `app` — the 7-day drill. Nothing between the reader and the drill.
-- emtehanaty: `w` — the `/w/emt-…` paper pages (891 of the 1,688 sitemap urls) are the page a
-  student opens to get the exam file. No ad between the student and the exam file. That leaves
-  about 797 pages that can carry one: the `/g/` grade and subject hubs, `/bac/`, `/study/`,
-  `/special-needs/`, `/dates/`, `/about/`, `/contact/`, `/rights/` and the home page.
+## Privacy
 
-`check` takes the same flag and skips those paths, so the excluded pages are neither filled nor
-counted as missing.
+A page that carries a network and does not name it is the lie this work exists to remove. The
+sentence, used verbatim on every site that carries a network, with its own link:
 
-## Remove
+> بنستخدم Adsterra لعرض إعلانات. Adsterra ممكن تستخدم كوكيز لقياس الإعلانات. سياسة الخصوصية بتاعتهم: https://adsterra.com/privacy-policy/
 
-```bash
-python3 scripts/ad-slot.py revert <site-dir> --key cdc55be282990331532c8097cbfca736
-```
-
-That deletes the two script tags, puts the placeholder comment back, and removes the CSS line.
-The page returns to its previous state.
-
-## Tested 2026-12-20
-
-On the full yallarussi site source (`/tmp/site-clone`, 3,110 html files):
-
-- `apply --insert-if-missing --exclude app` → 3,109 pages filled, 0 already had it, 0 without
-  `</main>`; `app/index.html` left clean.
-- `check` → `pages: 3109 with the ad unit: 3109 missing: 0 more than one: 0`, exit 0.
-- `revert` → 3,109 reverted, and `diff -r` against the pristine clone is empty: byte-identical.
-- `check` on the reverted tree → exit 1, as it must.
+Swap the network name and link when the network changes; keep the shape. emtehanaty has `/rights/`,
+not `/privacy`, and gets the same sentence in the same words.
 
 ## After deploying, verify on the served HTML, not the build
 
 1. `curl -s https://<site>/ | grep -c bauval.org` → 1.
 2. In a browser: `.ad-inner` holds an `<iframe>` at height >= 250 and the slot is not collapsed.
 3. A 360px mobile screenshot, and look at the ad itself.
-4. If the ad is gambling, casino or adult: run `revert` and redeploy. That is the one case that
-   does not wait for approval.
+4. If the ad is gambling, casino, adult or a fake-software update: run `revert` and redeploy. That
+   is the one case that does not wait for approval.
 
 A slot count is readiness, not income. Never report a filled slot as revenue.
