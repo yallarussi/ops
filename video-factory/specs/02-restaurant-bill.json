@@ -1,0 +1,14 @@
+{
+  "id": "02-restaurant-bill",
+  "source": "yalla-russi",
+  "section": "في المطعم",
+  "ru": "Счёт, пожалуйста.",
+  "tr": "شُّوتْ، بَاژَالُوسْتَا",
+  "ar": "الحساب لو سمحت",
+  "hook": "الجملة دي بتفرق في الإكرامية. قولها وانت بتمسك الفاتورة.",
+  "audio": "https://yallarussi.com/audio/c32.mp3",
+  "cta": [
+    "مسار سبع أيام",
+    "yallarussi.com"
+  ]
+}

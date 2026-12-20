@@ -1,0 +1,14 @@
+{
+  "id": "07-how-much-owe",
+  "source": "yalla-russi",
+  "section": "في السوق",
+  "ru": "Сколько с меня?",
+  "tr": "سْكُولْكَا سْ مِينْيَا",
+  "ar": "عليّ كام؟",
+  "hook": "في السوق، لو سألت بالإنجليزي، السعر بيزيد.",
+  "audio": "https://yallarussi.com/audio/s30.mp3",
+  "cta": [
+    "مسار سبع أيام",
+    "yallarussi.com"
+  ]
+}
