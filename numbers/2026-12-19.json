@@ -1,0 +1,135 @@
+{
+ "date": "2026-12-19",
+ "generated_at": "2026-12-20T02:53:50+02:00",
+ "source": "Cloudflare dashboard session (read-only GraphQL)",
+ "caveat": "raw counts include our own tools and crawlers. human = requests that are not ours, not an HTTP client, and not a known bot. egypt_requests is the audience signal. Search crawlers (Ahrefs, GPTBot, Bing, Yandex) count as not-human but must not be blocked.",
+ "sites": {
+  "emtehanaty.com": {
+   "raw": {
+    "uniques": 517,
+    "pageviews": 3107,
+    "requests": 4083,
+    "bytes": 25019708
+   },
+   "ours": 191,
+   "human": 1716,
+   "not_human": {
+    "tooling": 1453,
+    "bots_and_crawlers": 702
+   },
+   "counted_requests": 4062,
+   "egypt_requests": 20,
+   "top_pages": [
+    {
+     "path": "/",
+     "count": 477
+    },
+    {
+     "path": "/en/papers/",
+     "count": 48
+    },
+    {
+     "path": "/g/g3s/",
+     "count": 38
+    }
+   ],
+   "top_our_agents": [
+    {
+     "agent": "emtehanaty-api/1.0 (+https://emtehanaty.com)",
+     "requests": 164
+    },
+    {
+     "agent": "yallarussi-indexnow/1.0",
+     "requests": 16
+    },
+    {
+     "agent": "emtehanaty-api/1.0",
+     "requests": 11
+    }
+   ]
+  },
+  "mintkash.com": {
+   "raw": {
+    "uniques": 366,
+    "pageviews": 1360,
+    "requests": 2429,
+    "bytes": 11127386
+   },
+   "ours": 0,
+   "human": 1599,
+   "not_human": {
+    "tooling": 211,
+    "bots_and_crawlers": 1188
+   },
+   "counted_requests": 2998,
+   "egypt_requests": 312,
+   "top_pages": [
+    {
+     "path": "/",
+     "count": 706
+    },
+    {
+     "path": "/signup",
+     "count": 160
+    },
+    {
+     "path": "/api/notifications/count",
+     "count": 95
+    }
+   ],
+   "top_our_agents": []
+  },
+  "yallarussi.com": {
+   "raw": {
+    "uniques": 1490,
+    "pageviews": 47688,
+    "requests": 67270,
+    "bytes": 926516201
+   },
+   "ours": 15409,
+   "human": 13789,
+   "not_human": {
+    "tooling": 19651,
+    "bots_and_crawlers": 37439
+   },
+   "counted_requests": 86288,
+   "egypt_requests": 105,
+   "top_pages": [
+    {
+     "path": "/",
+     "count": 1106
+    },
+    {
+     "path": "/en/hotel-reception",
+     "count": 243
+    },
+    {
+     "path": "/en/",
+     "count": 238
+    }
+   ],
+   "top_our_agents": [
+    {
+     "agent": "Mozilla/5.0 (compatible; site-mirror/1.0)",
+     "requests": 7169
+    },
+    {
+     "agent": "Mozilla/5.0 (compatible; YallaRussiAudit/1.0)",
+     "requests": 3288
+    },
+    {
+     "agent": "yallarussi-indexnow/1.0",
+     "requests": 2572
+    },
+    {
+     "agent": "Mozilla/5.0 (hreflang gate)",
+     "requests": 2376
+    },
+    {
+     "agent": "Mozilla/5.0 (compatible; IndexNow/1.0)",
+     "requests": 2
+    }
+   ]
+  }
+ }
+}
