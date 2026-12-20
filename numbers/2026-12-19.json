@@ -1,6 +1,6 @@
 {
  "date": "2026-12-19",
- "generated_at": "2026-12-20T02:53:50+02:00",
+ "generated_at": "2026-12-20T03:07:07+02:00",
  "source": "Cloudflare dashboard session (read-only GraphQL)",
  "caveat": "raw counts include our own tools and crawlers. human = requests that are not ours, not an HTTP client, and not a known bot. egypt_requests is the audience signal. Search crawlers (Ahrefs, GPTBot, Bing, Yandex) count as not-human but must not be blocked.",
  "sites": {
@@ -86,11 +86,11 @@
     "requests": 67270,
     "bytes": 926516201
    },
-   "ours": 15409,
-   "human": 13789,
+   "ours": 25576,
+   "human": 10508,
    "not_human": {
     "tooling": 19651,
-    "bots_and_crawlers": 37439
+    "bots_and_crawlers": 30553
    },
    "counted_requests": 86288,
    "egypt_requests": 105,
@@ -114,20 +114,20 @@
      "requests": 7169
     },
     {
+     "agent": "gate",
+     "requests": 6871
+    },
+    {
      "agent": "Mozilla/5.0 (compatible; YallaRussiAudit/1.0)",
      "requests": 3288
     },
     {
+     "agent": "Mozilla/5.0 (audit)",
+     "requests": 3196
+    },
+    {
      "agent": "yallarussi-indexnow/1.0",
      "requests": 2572
-    },
-    {
-     "agent": "Mozilla/5.0 (hreflang gate)",
-     "requests": 2376
-    },
-    {
-     "agent": "Mozilla/5.0 (compatible; IndexNow/1.0)",
-     "requests": 2
     }
    ]
   }
