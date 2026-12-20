@@ -3,10 +3,22 @@ name: indexnow
 # كل يوم 07:40 بتوقيت القاهرة (05:40 UTC): نبعت لمحركات البحث الصفحات اللي لسه
 # ما اتبعتتش. الحالة بتتخزن في indexnow-state.json جوه الريبو، فمفيش تكرار
 # ومفيش صفحة بتنسى.
+#
+# كل موقع ليه مفتاحه الخاص. مفتاح IndexNow مش سر: الملف لازم يكون منشور على
+# https://<host>/<key>.txt. لو الملف مش منشور، الموقع بيتخطى والطلب بيترفض
+# أصلاً — عشان كده فيه فحص قبل أي إرسال.
 on:
   schedule:
     - cron: '40 5 * * *'
   workflow_dispatch:
+    inputs:
+      forget_host:
+        description: 'Hosts to forget before submitting (comma separated, e.g. emtehanaty.com)'
+        required: false
+      dry_run:
+        description: 'Only check sitemaps and keys, send nothing'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -19,27 +31,63 @@ jobs:
   submit:
     runs-on: ubuntu-latest
     env:
-      INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
       STATE_FILE: indexnow-state.json
+      FORGET_HOST: ${{ inputs.forget_host }}
+      DRY_RUN: ${{ inputs.dry_run }}
+      UA: 'InstinctBot/1.0 (+https://yallarussi.com/bot)'
     steps:
       - uses: actions/checkout@v4
 
       - name: Submit the URLs that were never sent
         run: |
           set -euo pipefail
-          if [ -z "${INDEXNOW_KEY:-}" ]; then
-            echo "INDEXNOW_KEY is not set in this repository's secrets"
-            exit 1
-          fi
+
+          # مفتاح كل موقع. المفاتيح دي منشورة على الموقع نفسه، مش أسرار.
+          key_for() {
+            case "$1" in
+              yallarussi.com) echo '763d04a5fbb99798a08eb917bef3fe37' ;;
+              emtehanaty.com) echo '1a33375eb08a67602ff2c67b44c06401' ;;
+              *) echo '' ;;
+            esac
+          }
+
           if [ ! -f "$STATE_FILE" ]; then
             printf '{"updated":null,"submitted":{}}\n' > "$STATE_FILE"
           fi
 
+          # نسيان مضيف بالكامل (لمرة واحدة، لما الطلبات القديمة تبقى لاغية)
+          if [ -n "${FORGET_HOST:-}" ]; then
+            IFS=',' read -ra HOSTS <<< "$FORGET_HOST"
+            for h in "${HOSTS[@]}"; do
+              h=$(echo "$h" | xargs)
+              [ -z "$h" ] && continue
+              before=$(jq '.submitted | length' "$STATE_FILE")
+              jq --arg p "https://$h/" '.submitted |= with_entries(select(.key | startswith($p) | not))' \
+                "$STATE_FILE" > /tmp/state.forget && mv /tmp/state.forget "$STATE_FILE"
+              after=$(jq '.submitted | length' "$STATE_FILE")
+              echo "forgot $h: $before -> $after entries"
+            done
+          fi
+
           for site in https://yallarussi.com https://emtehanaty.com; do
             host=${site#https://}
+            key=$(key_for "$host")
             echo "== $host"
 
-            curl -sS -A 'InstinctBot/1.0 (+https://yallarussi.com/bot)' -m 90 "$site/sitemap.xml" -o /tmp/sitemap.xml
+            if [ -z "$key" ]; then
+              echo "no key configured for $host — skipping"
+              continue
+            fi
+
+            # المفتاح لازم يكون منشور على الموقع، وإلا الطلب بيترفض أو بيتم تجاهله
+            kcode=$(curl -sS -A "$UA" -o /tmp/keyfile.txt -w '%{http_code}' -m 30 "https://$host/$key.txt" || echo 000)
+            kbody=$(tr -d '\r\n' < /tmp/keyfile.txt 2>/dev/null | head -c 200 || true)
+            if [ "$kcode" != "200" ] || [ "$kbody" != "$key" ]; then
+              echo "key file https://$host/$key.txt is not published (HTTP $kcode) — skipping $host"
+              continue
+            fi
+
+            curl -sS -A "$UA" -m 90 "$site/sitemap.xml" -o /tmp/sitemap.xml
             grep -o '<loc>[^<]*</loc>' /tmp/sitemap.xml | sed 's|</\?loc>||g' | sort -u > /tmp/all.txt
             echo "in sitemap: $(wc -l < /tmp/all.txt)"
 
@@ -51,14 +99,18 @@ jobs:
               echo "nothing new for $host"
               continue
             fi
+            if [ "${DRY_RUN:-false}" = "true" ]; then
+              echo "dry run: would send $new urls to $host"
+              continue
+            fi
 
             rm -f /tmp/batch.*
             split -l 10000 /tmp/new.txt /tmp/batch.
             for b in /tmp/batch.*; do
-              jq -R -s --arg host "$host" --arg key "$INDEXNOW_KEY" \
+              jq -R -s --arg host "$host" --arg key "$key" \
                 '{host: $host, key: $key, keyLocation: ("https://" + $host + "/" + $key + ".txt"), urlList: (split("\n") | map(select(length > 0)))}' \
                 "$b" > /tmp/body.json
-              code=$(curl -sS -A 'InstinctBot/1.0 (+https://yallarussi.com/bot)' -o /tmp/resp.txt -w '%{http_code}' -m 120 \
+              code=$(curl -sS -A "$UA" -o /tmp/resp.txt -w '%{http_code}' -m 120 \
                 -X POST 'https://api.indexnow.org/indexnow' \
                 -H 'Content-Type: application/json; charset=utf-8' \
                 --data-binary @/tmp/body.json)
