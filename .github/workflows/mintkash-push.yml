@@ -22,7 +22,7 @@ jobs:
             echo "MINTKASH_PUSH_TOKEN is not set in this repository's secrets"
             exit 1
           fi
-          code=$(curl -sS -o /tmp/out.json -w '%{http_code}' -m 90 "https://app.mintkash.com/api/push/run?token=$TOKEN")
+          code=$(curl -sS -A 'InstinctBot/1.0 (+https://yallarussi.com/bot)' -o /tmp/out.json -w '%{http_code}' -m 90 "https://app.mintkash.com/api/push/run?token=$TOKEN")
           echo "HTTP $code"
           head -c 800 /tmp/out.json || true
           echo
