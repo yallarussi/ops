@@ -1,0 +1,4 @@
+# ads.txt - no authorized digital sellers are declared yet.
+# Adsterra does not provide an ads.txt line (help-publishers.adsterra.com, checked 2026-12-20).
+# When AdSense approves the site, add its line below and delete this note:
+# google.com, <pub-id>, DIRECT, f08c47fec0942fa0
