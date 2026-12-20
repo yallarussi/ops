@@ -1,35 +1,47 @@
 #!/usr/bin/env python3
-"""Put one Adsterra 300x250 unit into the emtehanaty .ad-inner slot, or take it out again.
+"""Put a banner ad unit into the emtehanaty / yallarussi pages, check it is there, or take it out.
 
-The slot already exists on every page: <div class="ad-inner"><!-- ADSTERRA-SLOT: ... --></div>
-inside a .ad-slot that the stylesheet keeps hidden until a <script> sits inside .ad-inner.
-So filling it shows the slot, and removing the scripts hides it again — the revert is exact.
+Banner and native only. No popunder, ever: it risks the AdSense appeal and it breaks the rule
+that nothing sits between a reader and the drill.
 
-Usage:
-    python3 scripts/ad-slot.py apply  <site-dir>
-    python3 scripts/ad-slot.py revert <site-dir>
-    python3 scripts/ad-slot.py check  <site-dir>
+    python3 scripts/ad-slot.py apply  <site-dir> --key <adsterra-key> [--insert-if-missing]
+    python3 scripts/ad-slot.py check  <site-dir> [--key <adsterra-key>]   # exit 1 if a page lacks it
+    python3 scripts/ad-slot.py revert <site-dir> --key <adsterra-key>
 
-One unit per page only: atOptions is a global, two units break both.
-The popunder unit is deliberately not installed.
+`apply` fills the existing `.ad-inner` slot when the page has one, and with `--insert-if-missing`
+adds the slot markup before </main> on pages that lost it (this is what the emtehanaty rebuild did).
+`check` is the regression test: a page that should carry a slot and does not makes it exit 1.
 """
-import os, re, sys
+import argparse, os, re, sys
 
-MARKER = 'ADSTERRA-SLOT'
-AD_BLOCK = ('<script>\n'
-            "  atOptions = { 'key' : '48ccd67ad2223a1a03cfc9fc9bf06224', 'format' : 'iframe', "
-            "'height' : 250, 'width' : 300, 'params' : {} };\n"
-            '</script>\n'
-            '<script data-cfasync="false" src="https://bauval.org/22/48ccd67ad2223a1a03cfc9fc9bf06224"></script>')
-CSS_LINE = '.ad-inner:not(:has(iframe)) { background: #f7f7f7; border: 1px solid #ececec; border-radius: 8px; }'
+SLOT_OPEN = '<div class="ad-slot"><div class="ad-inner">'
+SLOT_COMMENT = ('<!-- ADSTERRA-SLOT: paste the atOptions script and the bauval src script here, '
+                'nothing else -->')
+CSS_LINE = ('.ad-inner:not(:has(iframe)) { background: #f7f7f7; border: 1px solid #ececec; '
+            'border-radius: 8px; }')
 CSS_ANCHOR = re.compile(r'^\.ad-inner\{[^}]*\}\s*$', re.M)
+
+
+def block(key):
+    return ('<script>\n'
+            f"  atOptions = {{ 'key' : '{key}', 'format' : 'iframe', 'height' : 250, 'width' : 300, "
+            "'params' : {} };\n"
+            '</script>\n'
+            f'<script data-cfasync="false" src="https://bauval.org/22/{key}"></script>')
+
+
+EXCLUDE = []
 
 
 def pages(root):
     for base, dirs, files in os.walk(root):
         for f in files:
-            if f.endswith('.html'):
-                yield os.path.join(base, f)
+            if not f.endswith('.html'):
+                continue
+            rel = os.path.relpath(os.path.join(base, f), root).replace(os.sep, '/')
+            if any(rel == x or rel.startswith(x + '/') for x in EXCLUDE):
+                continue
+            yield os.path.join(base, f)
 
 
 def stylesheets(root):
@@ -39,79 +51,107 @@ def stylesheets(root):
                 yield os.path.join(base, f)
 
 
-def apply(root):
-    filled = already = missing = 0
+def has_loader(s, key):
+    return f'bauval.org/22/{key}' in s
+
+
+def apply(root, key, insert_if_missing):
+    filled = already = inserted = missing = 0
     for p in pages(root):
         s = open(p, encoding='utf-8', errors='replace').read()
-        if 'bauval.org/22/48ccd67ad2223a1a03cfc9fc9bf06224' in s:
+        if has_loader(s, key):
             already += 1
             continue
-        m = re.search(r'<div class="ad-inner">\s*<!--\s*' + MARKER + r'.*?-->\s*</div>', s, re.S)
-        if not m:
+        m = re.search(r'<div class="ad-inner">\s*(<!--.*?-->)?\s*</div>', s, re.S)
+        if m:
+            s = s[:m.start()] + '<div class="ad-inner">' + block(key) + '</div>' + s[m.end():]
+            filled += 1
+        elif insert_if_missing and '</main>' in s:
+            slot = (SLOT_OPEN + block(key) + '</div></div>')
+            s = s.replace('</main>', slot + '\n</main>', 1)
+            inserted += 1
+        else:
             missing += 1
             continue
-        s = s[:m.start()] + '<div class="ad-inner">' + AD_BLOCK + '</div>' + s[m.end():]
         open(p, 'w', encoding='utf-8').write(s)
-        filled += 1
     css_done = 0
     for c in stylesheets(root):
         s = open(c, encoding='utf-8', errors='replace').read()
         if CSS_LINE in s:
             continue
         m = CSS_ANCHOR.search(s)
-        if not m:
-            continue
-        s = s[:m.end()] + '\n' + CSS_LINE + s[m.end():]
-        open(c, 'w', encoding='utf-8').write(s)
-        css_done += 1
-    print(f'filled: {filled}  already had it: {already}  no slot found: {missing}  css files updated: {css_done}')
+        if m:
+            open(c, 'w', encoding='utf-8').write(s[:m.end()] + '\n' + CSS_LINE + s[m.end():])
+            css_done += 1
+    print(f'filled existing slot: {filled}  inserted missing slot: {inserted}  '
+          f'already had it: {already}  no </main> to use: {missing}  css updated: {css_done}')
 
 
-def revert(root):
+def revert(root, key):
     removed = untouched = 0
+    pat = re.compile(r'<div class="ad-slot"><div class="ad-inner"><script>\s*atOptions[\s\S]*?'
+                     + re.escape(f'bauval.org/22/{key}') + r'"></script></div></div>\s*', re.S)
+    pat2 = re.compile(r'<div class="ad-inner"><script>\s*atOptions[\s\S]*?'
+                      + re.escape(f'bauval.org/22/{key}') + r'"></script></div>', re.S)
     for p in pages(root):
         s = open(p, encoding='utf-8', errors='replace').read()
-        if 'bauval.org/22/48ccd67ad2223a1a03cfc9fc9bf06224' not in s:
+        if not has_loader(s, key):
             untouched += 1
             continue
-        s = re.sub(r'<div class="ad-inner">\s*<script>\s*atOptions[\s\S]*?</script>\s*'
-                   r'<script data-cfasync="false" src="https://bauval\.org/22/'
-                   r'48ccd67ad2223a1a03cfc9fc9bf06224"></script>\s*</div>',
-                   '<div class="ad-inner"><!-- ' + MARKER + ': paste the atOptions script and the '
-                   'bauval src script here, nothing else --></div>', s)
-        open(p, 'w', encoding='utf-8').write(s)
+        s2 = pat.sub('', s)
+        s2 = pat2.sub('<div class="ad-inner">' + SLOT_COMMENT + '</div>', s2)
+        open(p, 'w', encoding='utf-8').write(s2)
         removed += 1
     css_done = 0
     for c in stylesheets(root):
         s = open(c, encoding='utf-8', errors='replace').read()
-        if CSS_LINE not in s:
-            continue
-        s = s.replace('\n' + CSS_LINE, '')
-        open(c, 'w', encoding='utf-8').write(s)
-        css_done += 1
-    print(f'reverted: {removed}  untouched: {untouched}  css files cleaned: {css_done}')
+        if CSS_LINE in s:
+            open(c, 'w', encoding='utf-8').write(s.replace('\n' + CSS_LINE, ''))
+            css_done += 1
+    print(f'reverted: {removed}  untouched: {untouched}  css cleaned: {css_done}')
 
 
-def check(root):
-    total = with_ad = with_slot = with_comment = 0
+def check(root, key):
+    total = with_loader = multi = 0
+    missing = []
     for p in pages(root):
         total += 1
         s = open(p, encoding='utf-8', errors='replace').read()
-        if 'bauval.org/22/48ccd67ad2223a1a03cfc9fc9bf06224' in s:
-            with_ad += 1
-        if 'class="ad-inner"' in s:
-            with_slot += 1
-        if MARKER in s:
-            with_comment += 1
-    css = sum(1 for c in stylesheets(root) if CSS_LINE in open(c, encoding='utf-8', errors='replace').read())
-    print(f'pages: {total}  with .ad-inner: {with_slot}  with ad loader: {with_ad}  '
-          f'with placeholder comment: {with_comment}  css with the grey-surface rule: {css}')
-    if with_ad > 1 * total:
-        print('WARNING: more ad loaders than pages — one unit per page only')
+        n = s.count(f'bauval.org/22/{key}')
+        if n:
+            with_loader += 1
+            if n > 1:
+                multi += 1
+        else:
+            missing.append(os.path.relpath(p, root))
+    print(f'pages: {total}  with the ad unit: {with_loader}  missing: {len(missing)}  '
+          f'pages with more than one unit: {multi}')
+    for m in missing[:10]:
+        print('   missing:', m)
+    if multi:
+        print('FAIL: atOptions is a global, more than one unit on a page breaks both')
+        return 1
+    if missing:
+        print('FAIL: pages that should carry the unit do not')
+        return 1
+    print('OK: every page carries exactly one unit')
+    return 0
 
 
 if __name__ == '__main__':
-    if len(sys.argv) != 3 or sys.argv[1] not in ('apply', 'revert', 'check'):
-        print(__doc__)
-        sys.exit(2)
-    {'apply': apply, 'revert': revert, 'check': check}[sys.argv[1]](sys.argv[2])
+    ap = argparse.ArgumentParser()
+    ap.add_argument('action', choices=['apply', 'revert', 'check'])
+    ap.add_argument('root')
+    ap.add_argument('--key', required=True)
+    ap.add_argument('--insert-if-missing', action='store_true')
+    ap.add_argument('--exclude', default='',
+                    help='comma separated path prefixes that must never carry an ad, '
+                         'e.g. app/ for the drill path')
+    a = ap.parse_args()
+    EXCLUDE[:] = [x.strip().rstrip('/') for x in a.exclude.split(',') if x.strip()]
+    if a.action == 'apply':
+        apply(a.root, a.key, a.insert_if_missing)
+    elif a.action == 'revert':
+        revert(a.root, a.key)
+    else:
+        sys.exit(check(a.root, a.key))
