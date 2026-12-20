@@ -39,7 +39,7 @@ jobs:
             host=${site#https://}
             echo "== $host"
 
-            curl -sS -m 90 "$site/sitemap.xml" -o /tmp/sitemap.xml
+            curl -sS -A 'InstinctBot/1.0 (+https://yallarussi.com/bot)' -m 90 "$site/sitemap.xml" -o /tmp/sitemap.xml
             grep -o '<loc>[^<]*</loc>' /tmp/sitemap.xml | sed 's|</\?loc>||g' | sort -u > /tmp/all.txt
             echo "in sitemap: $(wc -l < /tmp/all.txt)"
 
@@ -58,7 +58,7 @@ jobs:
               jq -R -s --arg host "$host" --arg key "$INDEXNOW_KEY" \
                 '{host: $host, key: $key, keyLocation: ("https://" + $host + "/" + $key + ".txt"), urlList: (split("\n") | map(select(length > 0)))}' \
                 "$b" > /tmp/body.json
-              code=$(curl -sS -o /tmp/resp.txt -w '%{http_code}' -m 120 \
+              code=$(curl -sS -A 'InstinctBot/1.0 (+https://yallarussi.com/bot)' -o /tmp/resp.txt -w '%{http_code}' -m 120 \
                 -X POST 'https://api.indexnow.org/indexnow' \
                 -H 'Content-Type: application/json; charset=utf-8' \
                 --data-binary @/tmp/body.json)
