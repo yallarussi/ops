@@ -12,7 +12,10 @@ fake-Chrome creative). The filters below are the condition of running it, not de
 |---|---|---|---|---|
 | yallarussi.com | 32965325 | Banner 300x250 | `cdc55be282990331532c8097cbfca736` | 300 x 250 |
 | emtehanaty.com | 32967389 | Banner 300x250 | `48ccd67ad2223a1a03cfc9fc9bf06224` | 300 x 250 |
-| app.mintkash.com | 32970132 | Banner 320x50 | `d42aaba8efe992786566f3f702460ad7` | 320 x 50 |
+| mintkash.com | 32988035 | Banner 320x50 | `00b0e1202d45dc9b8a2254b54bf39123` | 320 x 50 |
+
+The mintkash unit is registered on `mintkash.com` (site 6298493, added 2026-12-20) because the
+older unit 32970132 is registered on `app.mintkash.com` and its numbers land under the wrong site.
 
 Keys and sizes come from GET CODE in the Adsterra panel, not from memory. The sizes matter: the
 snippet carries them, and a 320x50 unit written as 300x250 renders wrong or not at all.
@@ -63,7 +66,11 @@ Checked 2026-12-20 in the live publisher panel (beta.publishers.adsterra.com):
 
 - **Adult ads: off, and locked off** (the switch is disabled). That is the only creative control in
   the panel.
-- **No category blacklist and no advertiser blacklist.** There is no such control anywhere in the
+- **No category blacklist and no advertiser blacklist.** Checked again 2026-12-20 with direct
+  routes: `/websites/6295200`, `/websites/6295200/settings`, `/blocklist`, `/settings/blocklist` all
+  return 404, the help center has zero articles for "blacklist", and their malvertising article
+  says to contact support with the time and device. Blocking a category (gambling, for example) is
+  a support request, not a setting. There is no such control anywhere in the
   panel: not in Settings (account, password, API, notifications, sessions), not per website, not in
   the ad unit dialog. The unit dialog offers a name, a format, a size and the adult switch.
 - **No pause.** A unit's row menu has only About and Copy ID; status stays Active.
@@ -102,5 +109,15 @@ emtehanaty has `/rights/`, not `/privacy`, and gets the same sentence in the sam
 2. In a browser: `.ad-inner` holds an `<iframe>` at the unit's height and the slot is not collapsed.
 3. A 360px mobile screenshot, and look at the ad itself.
 4. If the creative is deceptive, gambling or adult: screenshot, report, block the advertiser.
+
+## Verifying the render, honestly
+
+`https://bauval.org/22/<key>` returns an empty 0-byte body when the request has no browser
+User-Agent, and 61,908 bytes with a real UA and Referer. A headless or datacenter browser can
+therefore show the slot with no iframe inside it while real visitors see the ad. So:
+
+- curl with `-H 'User-Agent: Mozilla/5.0 …' -H 'Referer: https://<site>/'` proves the unit is
+  eligible and serving the loader.
+- A render claim needs a real-device screenshot of the slot, not a headless browser.
 
 A slot count is readiness, not income. Never report a filled slot as revenue.
