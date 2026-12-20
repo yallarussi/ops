@@ -179,7 +179,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--bg);co
     <button class="btn ghost" id="btnDuo">Pass &amp; play &middot; 2 players</button>
     <button class="btn ghost" id="btnBuild">Build a course</button>
     <div class="bestRow" id="menuBest"></div>
-    <div class="foot">Drag to steer &middot; three courses against the clock</div>
+    <div class="foot">Drag to steer &middot; four courses against the clock</div>
   </div>
 </div>
 
@@ -228,7 +228,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--bg);co
     <div class="kick">PAUSED</div>
     <button class="btn primary" id="btnResume">Resume</button>
     <button class="btn ghost" id="btnRestart">Restart course</button>
-    <button class="btn ghost" id="btnQuit">Quit to menu</button>
+    <button class="btn ghost" id="btnQuit">Main menu</button>
   </div>
 </div>
 
@@ -272,7 +272,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--bg);co
       <div class="stat"><span>PLAYER 2</span><b id="duoP2">0</b></div>
     </div>
     <button class="btn primary" id="btnDuoNext">Next round</button>
-    <button class="btn ghost small" id="btnDuoMenu">Menu</button>
+    <button class="btn ghost small" id="btnDuoMenu">Main menu</button>
   </div>
 </div>
 
@@ -489,13 +489,14 @@ function hitRect(b, x, y, w, h) {
 }
 
 /* ---------------------------- 3. storage --------------------------------- */
-var store = { best: [null, null, null], total: null, muted: false, duo: [0, 0] };
+var store = { best: [null, null, null, null], total: null, muted: false, duo: [0, 0] };
 function loadStore() {
   try {
     var raw = CG.get(LS_KEY);
     if (!raw) return;
     var o = JSON.parse(raw);
-    if (o && o.best && o.best.length === 3) store.best = o.best.map(function (v) {
+    if (o && o.best && o.best.length >= 3) store.best = [0, 1, 2, 3].map(function (i) {
+      var v = o.best[i];
       return typeof v === 'number' && isFinite(v) && v > 0 ? v : null;
     });
     if (typeof o.total === 'number' && isFinite(o.total) && o.total > 0) store.total = o.total;
@@ -651,6 +652,29 @@ var COURSES = [
       spike(4260, 160, 120, { amp: 60, spd: 1.5 }),
       spike(4340, 100, 130), spike(4340, 280, 110)
     ]
+  },
+  {
+    name: 'OVERTIME', len: 6600, base: 185, accel: 9, max: 290, safe: 0,
+    coach: [{ y: 0, text: 'Longest one. <b>Stay calm.</b>', dur: 2.6 }],
+    haz: (function () {
+      /* fixed six-beat loop: spikes, laser, crusher, sliding spike, laser from
+         the other side, crusher again. Amplitude and speed grow with the beat,
+         so the last third is the hard part. */
+      var h = [], y = 300, k = 0;
+      while (y < 6420) {
+        var p = k % 6;
+        var amp = 46 + Math.min(84, k * 3.5);
+        var spd = 1.3 + Math.min(1.5, k * 0.045);
+        if (p === 3) h.push(spike(y, 160, 110, { amp: amp * 0.75, spd: spd }));
+        else if (p === 0) { h.push(spike(y, 68, 128)); h.push(spike(y, 252, 128)); }
+        else if (p === 1) h.push(laser(y, 'l', 168, { phase: k * 0.37 }));
+        else if (p === 2) h.push(crusher(y, 106, { amp: amp, spd: spd, phase: k * 0.5 }));
+        else if (p === 4) h.push(laser(y, 'r', 178, { phase: k * 0.29 }));
+        else h.push(crusher(y, 112, { amp: amp, spd: spd, phase: 1 + k * 0.4 }));
+        y += 106; k++;
+      }
+      return h;
+    })()
   }
 ];
 
@@ -830,7 +854,7 @@ function toast(msg) {
 }
 function menuBest() {
   var el = $('menuBest'), html = '';
-  for (var i = 0; i < 3; i++) {
+  for (var i = 0; i < COURSES.length; i++) {
     var b = store.best[i];
     html += '<div class="bestCell"><i>COURSE ' + (i + 1) + '</i><b class="' + (b ? 'gold' : '') + '">' +
       (b ? fmt(b) : '--:--.--') + '</b></div>';
@@ -1017,15 +1041,15 @@ function showTrackClear(ms) {
   G.screen = 'track';
   var best = store.best[G.ci];
   var isBest = Math.abs(best - ms) < 0.5;
-  $('tcKick').textContent = 'COURSE ' + (G.ci + 1) + ' / 3';
+  $('tcKick').textContent = 'COURSE ' + (G.ci + 1) + ' / ' + COURSES.length;
   $('tcTitle').textContent = isBest && best != null ? 'NEW BEST' : 'CLEAR';
   $('tcTime').textContent = fmt(ms);
   $('tcBest').textContent = fmt(best);
   var m = medalFor(G.ci, ms);
   $('tcMedal').textContent = m ? m.toUpperCase() : 'FINISHED';
   $('tcMedal').className = 'medal ' + (m ? m : '');
-  $('tcNote').textContent = G.ci < 2 ? 'One down. Next one is faster.' : 'Last course. Finish the run.';
-  $('btnNext').textContent = G.ci < 2 ? 'Next course' : 'See your run';
+  $('tcNote').textContent = G.ci < COURSES.length - 1 ? 'One down. Next one is faster.' : 'Last course. Finish the run.';
+  $('btnNext').textContent = G.ci < COURSES.length - 1 ? 'Next course' : 'See your run';
   $('btnNext').dataset.act = 'next';
   panel('p-track');
   hud(false);
@@ -1040,14 +1064,14 @@ function medalFor(ci, ms) {
   return '';
 }
 // tune after playtesting: [gold, silver, bronze] in ms
-var MEDALS = [[20000, 24000, 30000], [21000, 25500, 32000], [21000, 25500, 32000]];
+var MEDALS = [[20000, 24000, 30000], [21000, 25500, 32000], [21000, 25500, 32000], [27000, 31000, 37000]];
 
 function nextFromTrack() {
   var act = $('btnNext').dataset.act || 'next';
   sfx('click');
   if (act === 'backbuild') { openBuild(true); return; }
   if (act === 'build') { openBuild(false); return; }
-  if (G.ci < 2) {
+  if (G.ci < COURSES.length - 1) {
     var nextCi = G.ci + 1;
     CG.ad({
       start: function () { if (AC) { try { AC.suspend(); } catch (e) {} } },
@@ -1061,7 +1085,7 @@ function nextFromTrack() {
 function showSummary() {
   G.screen = 'summary';
   var total = 0, ok = true, rows = '';
-  for (var i = 0; i < 3; i++) {
+  for (var i = 0; i < COURSES.length; i++) {
     var t = G.courseTimes[i];
     if (t == null) { ok = false; continue; }
     total += t;
@@ -1071,9 +1095,9 @@ function showSummary() {
   $('sumTitle').textContent = fmt(total);
   $('sumList').innerHTML = rows;
   var gold = 0;
-  for (var j = 0; j < 3; j++) if (G.courseTimes[j] != null && G.courseTimes[j] <= MEDALS[j][0]) gold++;
-  $('sumMedal').textContent = gold === 3 ? 'ALL GOLD' : (gold + ' / 3 GOLD');
-  if (gold === 3) CG.happytime();
+  for (var j = 0; j < COURSES.length; j++) if (G.courseTimes[j] != null && G.courseTimes[j] <= MEDALS[j][0]) gold++;
+  $('sumMedal').textContent = gold === COURSES.length ? 'ALL GOLD' : (gold + ' / ' + COURSES.length + ' GOLD');
+  if (gold === COURSES.length) CG.happytime();
   $('sumMedal').className = 'medal ' + (gold === 3 ? 'gold' : '');
   panel('p-summary');
   hud(false);
@@ -1484,29 +1508,31 @@ function drawRail(ctx) {
 function drawGutters(ctx) {
   if (C.ox < 2) return;
   var colW = W * C.s;
-  var g = ctx.createLinearGradient(0, 0, C.ox, 0);
-  g.addColorStop(0, 'rgba(4,6,14,0)'); g.addColorStop(1, 'rgba(4,6,14,.88)');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, C.ox, C.h);
-  ctx.save();
-  ctx.translate(C.w, 0); ctx.scale(-1, 1);
-  ctx.fillStyle = g; ctx.fillRect(0, 0, C.ox, C.h);
-  ctx.restore();
-  // faint extension of the course grid into the empty space
-  ctx.strokeStyle = 'rgba(79,160,235,.055)';
+  /* the empty sides are part of the frame: a slow gradient, a faint grid that
+     carries on past the track, and a soft glow spilling out of the walls */
+  var side = ctx.createLinearGradient(0, 0, 0, C.h);
+  side.addColorStop(0, '#080d1a'); side.addColorStop(0.5, '#060a14'); side.addColorStop(1, '#04070e');
+  ctx.fillStyle = side;
+  ctx.fillRect(0, 0, C.ox, C.h);
+  ctx.fillRect(C.ox + colW, 0, C.w - (C.ox + colW), C.h);
+  ctx.strokeStyle = 'rgba(79,160,235,.07)';
   ctx.lineWidth = 1;
   ctx.beginPath();
   for (var x = C.ox - 28; x > 0; x -= 28) { ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, C.h); }
   for (var x2 = C.ox + colW + 28; x2 < C.w; x2 += 28) { ctx.moveTo(x2 + 0.5, 0); ctx.lineTo(x2 + 0.5, C.h); }
   ctx.stroke();
-  var gg = ctx.createLinearGradient(C.ox - 26, 0, C.ox, 0);
-  gg.addColorStop(0, 'rgba(79,209,255,0)'); gg.addColorStop(1, 'rgba(79,209,255,.09)');
-  ctx.fillStyle = gg; ctx.fillRect(C.ox - 26, 0, 26, C.h);
-  var gg2 = ctx.createLinearGradient(C.ox + colW + 26, 0, C.ox + colW, 0);
-  gg2.addColorStop(0, 'rgba(79,209,255,0)'); gg2.addColorStop(1, 'rgba(79,209,255,.09)');
-  ctx.fillStyle = gg2; ctx.fillRect(C.ox + colW, 0, 26, C.h);
-  ctx.fillStyle = 'rgba(79,209,255,.20)';
+  var gl = ctx.createLinearGradient(C.ox - 44, 0, C.ox, 0);
+  gl.addColorStop(0, 'rgba(79,209,255,0)'); gl.addColorStop(1, 'rgba(79,209,255,.13)');
+  ctx.fillStyle = gl; ctx.fillRect(C.ox - 44, 0, 44, C.h);
+  var gr = ctx.createLinearGradient(C.ox + colW + 44, 0, C.ox + colW, 0);
+  gr.addColorStop(0, 'rgba(79,209,255,0)'); gr.addColorStop(1, 'rgba(79,209,255,.13)');
+  ctx.fillStyle = gr; ctx.fillRect(C.ox + colW, 0, 44, C.h);
+  ctx.fillStyle = 'rgba(79,209,255,.34)';
   ctx.fillRect(C.ox - 1, 0, 1, C.h);
   ctx.fillRect(C.ox + colW, 0, 1, C.h);
+  ctx.fillStyle = 'rgba(255,255,255,.05)';
+  ctx.fillRect(C.ox, 0, 1, C.h);
+  ctx.fillRect(C.ox + colW - 1, 0, 1, C.h);
 }
 
 /* ---- build view ---- */
@@ -1659,7 +1685,7 @@ window.addEventListener('keydown', function (e) {
     if (G.screen === 'dead') { retryRun(); e.preventDefault(); }
     else if (G.screen === 'menu') { startSolo(); e.preventDefault(); }
     else if (G.hold) { releaseHold(); e.preventDefault(); }
-  } else if (k === 'Escape' || k === 'p' || k === 'P') {
+  } else if (k === 'p' || k === 'P') {
     if (G.screen === 'run') togglePause();
   } else if (k === 'r' || k === 'R') {
     if (G.screen === 'run' || G.screen === 'dead') beginRun();
