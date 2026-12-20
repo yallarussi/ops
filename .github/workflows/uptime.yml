@@ -20,7 +20,7 @@ jobs:
           set -u
           failed=""
           for url in https://yallarussi.com/ https://emtehanaty.com/ https://mintkash.com/; do
-            code=$(curl -sS -o /dev/null -L -m 25 -w '%{http_code}' "$url" || echo 000)
+            code=$(curl -sS -A 'InstinctBot/1.0 (+https://yallarussi.com/bot)' -o /dev/null -L -m 25 -w '%{http_code}' "$url" || echo 000)
             echo "$url -> $code"
             if [ "$code" != "200" ]; then
               failed="$failed $url ($code)"
