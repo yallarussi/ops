@@ -1,31 +1,31 @@
-# Ad slot — the mechanism, and why it is empty
+# Ad slot — install, check, remove
 
-**No network is approved. The slots stay empty.** This doc records the tool, the placement rules
-and the reason the first network was pulled, so the next person does not repeat it.
+Banner only. No popunder anywhere: it takes the tap that opens the exam file, and it puts the
+AdSense appeal at risk. Native is allowed by policy but not installed yet.
 
-## Why Adsterra is out (2026-12-20)
+The owner approved Adsterra on 2026-12-20 after seeing the numbers (190 impressions, one cent, a
+fake-Chrome creative). The filters below are the condition of running it, not decoration.
 
-The sprint pulled it at 15:28, not for policy, for the creative: **Adsterra served a fake-Chrome
-ad** ("your browser needs updating") to hospitality workers who came to learn a language. At
-0.06–0.13 per thousand that earned **one cent across 190 impressions**. One cent is not worth
-showing a person a lie.
+## The three units
 
-So the rule for the next network: **it must vet creative before it reaches a page, and it must
-have a written creative policy we can read.** AdSense, if the appeal lands, is that network.
-If it does not, find one with a written policy and show the policy before any code ships.
+| site | unit | format | key | width x height |
+|---|---|---|---|---|
+| yallarussi.com | 32965325 | Banner 300x250 | `cdc55be282990331532c8097cbfca736` | 300 x 250 |
+| emtehanaty.com | 32967389 | Banner 300x250 | `48ccd67ad2223a1a03cfc9fc9bf06224` | 300 x 250 |
+| app.mintkash.com | 32970132 | Banner 320x50 | `d42aaba8efe992786566f3f702460ad7` | 320 x 50 |
 
-The unit that served (`cdc55be282990331532c8097cbfca736`, yallarussi/site commit `990313d`,
-removed in `ca8c374`) is recorded here only so nobody "rediscovers" it and thinks it is new.
-**Do not deploy it.**
+Keys and sizes come from GET CODE in the Adsterra panel, not from memory. The sizes matter: the
+snippet carries them, and a 320x50 unit written as 300x250 renders wrong or not at all.
 
-## What is still worth keeping
+Popunder units exist on the account and are `Active` (yallarussi 32965324, emtehanaty 32967382,
+mintkash none). They cannot be paused from the panel, and that is fine: a unit only serves where
+its code is installed, and we install only the banner keys above.
 
-The tool, the check and the full-corpus test. That half is done and it is the half that stops the
-next rebuild from silently losing a slot.
+## Install
 
 ```bash
-python3 scripts/ad-slot.py apply  <site-dir> --key <key> --insert-if-missing [--exclude app]
-python3 scripts/ad-slot.py check  <site-dir> --key <key> [--exclude app]   # exit 1 = fail the deploy
+python3 scripts/ad-slot.py apply <site-dir> --key <key> --width 300 --height 250 --insert-if-missing [--exclude app]
+python3 scripts/ad-slot.py check <site-dir> --key <key> [--exclude app]     # exit 1 = fail the deploy
 python3 scripts/ad-slot.py revert <site-dir> --key <key>
 ```
 
@@ -35,8 +35,8 @@ python3 scripts/ad-slot.py revert <site-dir> --key <key>
 <div class="ad-slot"><div class="ad-inner"> …two scripts… </div></div>
 ```
 
-just before `</main>` on pages that have no slot at all. A rebuild that regenerates pages from
-templates drops the slot; this puts it back without editing every template.
+just before `</main>` on pages that have no slot. A rebuild that regenerates pages from templates
+drops the slot; this puts it back without editing every template.
 
 `check` is the regression test and belongs in the deploy lane as the last step: a page that should
 carry the unit and does not makes it exit 1, and so does a page carrying two units (`atOptions` is
@@ -45,34 +45,62 @@ carry an ad, and `check` skips the same paths.
 
 Tested 2026-12-20 on the full yallarussi source (3,110 html files): `apply --insert-if-missing
 --exclude app` filled 3,109 pages and left `app/index.html` clean; `check` reported 0 missing and
-0 duplicated; `revert` then `diff -r` against the pristine clone was empty — byte-identical.
+0 duplicated; `revert` then `diff -r` against the pristine clone was empty — byte-identical. The
+320x50 variant was tested the same way and wrote `'height' : 50, 'width' : 320`.
 
-## Placement rules
+## Placement
 
 - **emtehanaty `/w/…` paper pages: below the download, never above it.** Those 891 pages are the
   only pages with real traffic, so they are not excluded — but a student landing there wants the
-  paper, and an ad above the download is a tax on a student. Below it, they scroll past it on the
-  way to the next thing or they do not see it at all. Both are fine. Above is not.
-- **yallarussi `/app/` (the 7-day drill): no ad at all.** Nothing between the reader and the drill.
-  `--exclude app`.
+  paper, and an ad above the download is a tax on a student. The slot goes at the end of `</main>`,
+  after the download link. Nothing above it.
+- **yallarussi `/app/` (the 7-day drill): no ad at all.** `--exclude app`.
 - One unit per page. Never two.
+
+## What the Adsterra panel does and does not give
+
+Checked 2026-12-20 in the live publisher panel (beta.publishers.adsterra.com):
+
+- **Adult ads: off, and locked off** (the switch is disabled). That is the only creative control in
+  the panel.
+- **No category blacklist and no advertiser blacklist.** There is no such control anywhere in the
+  panel: not in Settings (account, password, API, notifications, sessions), not per website, not in
+  the ad unit dialog. The unit dialog offers a name, a format, a size and the adult switch.
+- **No pause.** A unit's row menu has only About and Copy ID; status stays Active.
+- **ads.txt: Adsterra says it does not provide one** — "we do not provide ads.txt files, as our
+  advertisers do not require them" (help-publishers.adsterra.com, searched 2026-12-20). So a
+  404 ads.txt is not an Adsterra problem. It is an AdSense problem: the line to add when the
+  appeal lands is `google.com, <pub-id>, DIRECT, f08c47fec0942fa0`.
+
+Because the panel cannot block categories, the block has to be requested from Adsterra support in
+writing, and the real defence is the render review below.
+
+## Render review every two days
+
+A deceptive creative that gets past their scan is our problem. Every two days, load a page per
+site in a browser and look at the ad itself:
+
+- fake browser update / "your device needs updating", fake virus or security warning, fake
+  software download, fake prize or "you won"
+- gambling, casino, adult
+
+If one appears: screenshot it, note the site and time, and report it. Do not pull the network; the
+owner was explicit. Block the advertiser through Adsterra support with the screenshot.
 
 ## Privacy
 
 A page that carries a network and does not name it is the lie this work exists to remove. The
-sentence, used verbatim on every site that carries a network, with its own link:
+sentence, verbatim on every site that carries ads, with its own link:
 
 > بنستخدم Adsterra لعرض إعلانات. Adsterra ممكن تستخدم كوكيز لقياس الإعلانات. سياسة الخصوصية بتاعتهم: https://adsterra.com/privacy-policy/
 
-Swap the network name and link when the network changes; keep the shape. emtehanaty has `/rights/`,
-not `/privacy`, and gets the same sentence in the same words.
+emtehanaty has `/rights/`, not `/privacy`, and gets the same sentence in the same words.
 
 ## After deploying, verify on the served HTML, not the build
 
 1. `curl -s https://<site>/ | grep -c bauval.org` → 1.
-2. In a browser: `.ad-inner` holds an `<iframe>` at height >= 250 and the slot is not collapsed.
+2. In a browser: `.ad-inner` holds an `<iframe>` at the unit's height and the slot is not collapsed.
 3. A 360px mobile screenshot, and look at the ad itself.
-4. If the ad is gambling, casino, adult or a fake-software update: run `revert` and redeploy. That
-   is the one case that does not wait for approval.
+4. If the creative is deceptive, gambling or adult: screenshot, report, block the advertiser.
 
 A slot count is readiness, not income. Never report a filled slot as revenue.
