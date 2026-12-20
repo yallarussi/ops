@@ -28,7 +28,7 @@ CAIRO = datetime.timezone(datetime.timedelta(hours=2))
 # in their user agent so this stays exact.
 OURS_MARKERS = (
     'instinctbot', 'site-mirror', 'yallarussiaudit', 'yallarussi-indexnow', 'yallarussi-competitor',
-    'emtehanaty-api', 'hreflang gate', 'indexnow',
+    'emtehanaty-api', 'hreflang gate', 'indexnow', 'audit', 'gate',
 )
 # Generic HTTP clients: tooling or scanners, never a person reading the site.
 TOOLING_MARKERS = ('curl', 'wget', 'python-requests', 'python-urllib', 'go-http', 'httpclient',
@@ -39,7 +39,7 @@ BOT_MARKERS = (
     'compatible;', 'facebookexternalhit', 'uptimerobot', 'semrush', 'mj12', 'dotbot',
     'ahrefs', 'yandex', 'gptbot', 'amazonbot', 'bing', 'applebot', 'petal', 'bytespider',
     'zgrab', 'masscan', 'nmap', 'expanse', 'nuclei', 'censys', 'shodan', 'firebase',
-    'nginx-ssl', 'early hints', 'gate',
+    'nginx-ssl', 'early hints',
 )
 NOISE_PREFIX = ('/cdn-cgi', '/.well-known', '/assets/', '/_next/')
 NOISE_EXT = ('.css', '.js', '.mjs', '.png', '.jpg', '.jpeg', '.webp', '.svg', '.ico',
