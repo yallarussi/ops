@@ -139,6 +139,12 @@ def summarise(site):
     other = [{'referer': x['v'], 'requests': x['n']} for x in refs
              if (x['v'] or '').strip()
              and not any(k in (x['v'] or '').lower() for k in SEARCH_REFERRERS + SOCIAL_REFERRERS)][:5]
+    referers = ({'available': True, 'direct': direct, 'search_engines': search,
+                 'social': social, 'other': other} if refs else
+                {'available': False,
+                 'reason': site.get('referer_error') or
+                           'the referer dimension is not available on this zone plan - '
+                           'use Search Console or Cloudflare Web Analytics for referrers'})
     return {
         'raw': {'uniques': u.get('uniques'), 'pageviews': s.get('pageViews'),
                 'requests': s.get('requests'), 'bytes': s.get('bytes')},
@@ -150,7 +156,7 @@ def summarise(site):
         'egypt_breakdown': {'ours': eg_sum['ours'], 'tooling': eg_sum['tooling'],
                             'bots': eg_sum['bot'], 'human': eg_sum['human'],
                             'distinct_ips_seen': len(eg_ips)},
-        'referrers': {'direct': direct, 'search_engines': search, 'social': social, 'other': other},
+        'referrers': referers,
         'countries': {x['v']: x['n'] for x in (site.get('countries') or [])},
         'top_pages': top_pages,
         'top_our_agents': [{'agent': x['v'][:60], 'requests': x['n']} for x in top_ours],
