@@ -2,7 +2,7 @@
  "date": "2026-12-20",
  "generated_at": "2026-12-21T06:56:04+02:00",
  "units": {
-  "raw.requests": "HTTP requests (any file: html, css, js, json, pdf)",
+  "raw.requests": "HTTP requests including bots and our own tools - NOT visits",
   "raw.uniques": "Cloudflare's unique visitors for the day (approximate, includes bots)",
   "ours": "requests whose user agent is one of our own tools",
   "human": "requests that are not ours, not an HTTP client, not a known bot - an estimate, not a person count",
@@ -11,10 +11,11 @@
   "uniques_after_machine": "Cloudflare's uniques minus the number of IPs over the threshold - an approximation",
   "egypt_requests": "HTTP requests from Egypt",
   "egypt_breakdown.human": "Egypt requests that look like a person; still a request count, not people",
-  "referrers": "requests by the referring site"
+  "referrers": "requests by the referring site",
+  "web_analytics.visits": "visits from browsers that ran the Web Analytics beacon, bots excluded - the number to quote as visitors"
  },
  "source": "Cloudflare dashboard session (read-only GraphQL)",
- "caveat": "raw counts include our own tools and crawlers. human = requests that are not ours, not an HTTP client, and not a known bot; human_strict = human minus the machine block (IPs over 200 requests/day, or one dominant browser user agent). Quote human_strict and uniques_after_machine, never bare human. uniques is unique IPs, not people. Search crawlers (Ahrefs, GPTBot, Bing, Yandex) count as not-human but must not be blocked.",
+ "caveat": "raw request counts are not visits. On 2026-12-20 yallarussi logged 145,846 requests and 57 Web Analytics visits; the requests are mostly bots and our own tooling. Quote web_analytics.visits for audience, raw requests only in a footnote, and never call a raw request a visitor.",
  "sites": {
   "emtehanaty.com": {
    "raw": {
@@ -204,7 +205,22 @@
     "KW",
     "MY",
     "SA"
-   ]
+   ],
+   "web_analytics": {
+    "pageviews": 10,
+    "visits": 9,
+    "site_tag": "683b8ec3cae1435eb88e68a5fa929f69",
+    "source": "Cloudflare Web Analytics (RUM, JavaScript beacon, bots excluded)",
+    "note": "only browsers that executed the beacon count here; a crawler that runs no JS never appears"
+   },
+   "illusion": {
+    "raw_requests": 46658,
+    "requests_outside_machine": 4572,
+    "web_analytics_visits": 9,
+    "raw_over_visits": 5184,
+    "outside_machine_over_visits": 508,
+    "note": "raw and outside-machine are HTTP requests, not visitors; web_analytics visits are the only visitor count here"
+   }
   },
   "mintkash.com": {
    "raw": {
@@ -373,7 +389,22 @@
     "ID",
     "MY",
     "PK"
-   ]
+   ],
+   "web_analytics": {
+    "pageviews": 87,
+    "visits": 87,
+    "site_tag": "cc17feb7e5a2454683400b998316a971",
+    "source": "Cloudflare Web Analytics (RUM, JavaScript beacon, bots excluded)",
+    "note": "only browsers that executed the beacon count here; a crawler that runs no JS never appears"
+   },
+   "illusion": {
+    "raw_requests": 9272,
+    "requests_outside_machine": 2494,
+    "web_analytics_visits": 87,
+    "raw_over_visits": 107,
+    "outside_machine_over_visits": 29,
+    "note": "raw and outside-machine are HTTP requests, not visitors; web_analytics visits are the only visitor count here"
+   }
   },
   "yallarussi.com": {
    "raw": {
@@ -552,7 +583,22 @@
     "PK",
     "PT",
     "UZ"
-   ]
+   ],
+   "web_analytics": {
+    "pageviews": 57,
+    "visits": 57,
+    "site_tag": "aba3574b4bc94c82934bc36409c963b1",
+    "source": "Cloudflare Web Analytics (RUM, JavaScript beacon, bots excluded)",
+    "note": "only browsers that executed the beacon count here; a crawler that runs no JS never appears"
+   },
+   "illusion": {
+    "raw_requests": 145846,
+    "requests_outside_machine": 4230,
+    "web_analytics_visits": 57,
+    "raw_over_visits": 2559,
+    "outside_machine_over_visits": 74,
+    "note": "raw and outside-machine are HTTP requests, not visitors; web_analytics visits are the only visitor count here"
+   }
   }
  }
 }
