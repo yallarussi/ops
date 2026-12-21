@@ -231,6 +231,8 @@ def summarise(site):
         'human_strict': max(0, round(sums['human'] * (1 - machine['share_of_counted']))),
         'machine': machine,
         'uniques_after_machine': max(0, (u.get('uniques') or 0) - machine['heavy_ip_count']),
+        # the same figure under the name the daily report tracks it by
+        'unique_ips_after_machine': max(0, (u.get('uniques') or 0) - machine['heavy_ip_count']),
         'not_human': {'tooling': sums['tooling'], 'bots_and_crawlers': sums['bot']},
         'counted_requests': counted,
         'egypt_requests': egypt,
