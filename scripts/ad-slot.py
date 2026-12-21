@@ -20,6 +20,12 @@ SLOT_COMMENT = ('<!-- ADSTERRA-SLOT: paste the atOptions script and the bauval s
 CSS_LINE = ('.ad-inner:not(:has(iframe)) { background: #f7f7f7; border: 1px solid #ececec; '
             'border-radius: 8px; }')
 CSS_ANCHOR = re.compile(r'^\.ad-inner\{[^}]*\}\s*$', re.M)
+# A site that hides .ad-slot until JavaScript marks it filled never shows the ad if that script is
+# missing - yallarussi.com shipped `.ad-slot{display:none}` and `.ad-slot.is-filled{display:block}`
+# with nothing adding is-filled, so the slot rendered at 0x0 and the site earned nothing.
+# This rule shows the slot as soon as the ad script has put an iframe inside it, with no JS.
+VISIBLE_LINE = '.ad-slot:has(.ad-inner iframe) { display: block; }'
+HIDDEN_ANCHOR = re.compile(r'^\.ad-slot\s*\{\s*display:\s*none;?\s*\}\s*$', re.M)
 
 
 def block(key, width=300, height=250):
@@ -77,6 +83,11 @@ def apply(root, key, insert_if_missing, width=300, height=250):
     css_done = 0
     for c in stylesheets(root):
         s = open(c, encoding='utf-8', errors='replace').read()
+        if VISIBLE_LINE not in s and HIDDEN_ANCHOR.search(s):
+            m2 = HIDDEN_ANCHOR.search(s)
+            s = s[:m2.end()] + '\n' + VISIBLE_LINE + s[m2.end():]
+            open(c, 'w', encoding='utf-8').write(s)
+            css_done += 1
         if CSS_LINE in s:
             continue
         m = CSS_ANCHOR.search(s)
