@@ -1,0 +1,14 @@
+{
+  "_comment": "Basel's direct order of 2026-12-21 13:17 cancels every earlier category ban. Any file, doc or memory that says a category is blocked is out of date. Ads run on all three sites, whatever the creative category.",
+  "enabled": true,
+  "decided_by": "Basel's direct order - 2026-12-21 13:17 EET: \"متحجبش اي اعلان تاني نهائي ... شغل كل الاعلانات مهما كانت هي اي علي كل المواقع\"",
+  "decided_at": "2026-12-21T13:17:00+02:00",
+  "allowed_categories": [],
+  "sites": ["yallarussi.com", "emtehanaty.com", "mintkash.com"],
+  "network": "adsterra",
+  "notes": [
+    "No category is blocked. Do not add one without a new direct order from Basel.",
+    "Deceptive creatives are reported to Adsterra support and documented in docs/ad-slot.md; reporting is not blocking.",
+    "The banner units per site are in docs/ad-slot.md."
+  ]
+}
