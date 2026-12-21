@@ -158,6 +158,32 @@ def machine_profile(ips, uas, counted):
     }
 
 
+def ip_histogram(ips, uniques):
+    """How many requests each IP made: the shape of the traffic, not just its size.
+
+    A visitor reads a few pages. Traffic that is 800 IPs at one request each is pass-through -
+    a bot, a prefetch, a link scanner - and no user-agent filter can tell you that. The rows come
+    back ordered by count, so any unique IP the API did not return is a one-request IP.
+    """
+    b = {'1': 0, '2-5': 0, '6-20': 0, '21+': 0}
+    for x in ips:
+        n = x['n']
+        if n <= 1:
+            b['1'] += 1
+        elif n <= 5:
+            b['2-5'] += 1
+        elif n <= 20:
+            b['6-20'] += 1
+        else:
+            b['21+'] += 1
+    tail = max(0, (uniques or 0) - len(ips))
+    b['1'] += tail
+    b['tail_estimated'] = tail
+    b['ips_seen_in_rows'] = len(ips)
+    b['uniques'] = uniques
+    return b
+
+
 def summarise(site):
     totals = (site.get('totals') or [{}])[0] or {}
     s = totals.get('sum') or {}
@@ -216,6 +242,7 @@ def summarise(site):
                             'distinct_ips_seen': len(eg_ips)},
         'referrers': referers,
         'countries': {x['v']: x['n'] for x in (site.get('countries') or [])},
+        'ip_request_histogram': ip_histogram(site.get('ips') or [], u.get('uniques')),
         'top_pages': top_pages,
         'top_our_agents': [{'agent': x['v'][:60], 'requests': x['n']} for x in top_ours],
     }
@@ -271,6 +298,19 @@ def main():
                      'not people. Search crawlers (Ahrefs, GPTBot, Bing, Yandex) count as not-human but '
                      'must not be blocked.',
            'sites': {name: summarise(site) for name, site in dump['sites'].items()}}
+    MONTHLY_TARGET = 1000000  # the goal: a million visits a month
+    for name, rec in out['sites'].items():
+        per_day_needed = MONTHLY_TARGET / 30.0
+        hs = rec.get('human_strict') or 0
+        rec['gap_to_monthly_target'] = {
+            'target_visits_per_month': MONTHLY_TARGET,
+            'per_day_needed': round(per_day_needed),
+            'human_strict_per_day': hs,
+            'multiple_needed': (round(per_day_needed / hs, 1) if hs else None),
+            'note': 'visits are not requests; this compares the goal with the strictest daily request '
+                    'count we trust, so the multiple is a floor, not a forecast',
+        }
+
     for rec in out['sites'].values():
         rec['new_countries'] = sorted(set((rec.get('countries') or {}).keys()) - seen_countries) if seen_countries else []
     os.makedirs('numbers', exist_ok=True)
