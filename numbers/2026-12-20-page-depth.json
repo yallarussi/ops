@@ -1,0 +1,47 @@
+{
+ "day": "2026-12-20",
+ "sites": {
+  "emtehanaty.com": {
+   "ips_with_a_page": 272,
+   "one_page_and_gone": 218,
+   "read_two_or_more": 54,
+   "read_share": 0.199,
+   "depth_histogram": {
+    "1": 218,
+    "2-3": 24,
+    "4+": 30
+   },
+   "note": "counted from the top 1000 IP+path rows of the day, assets excluded; a floor, not a total",
+   "measurable": true
+  },
+  "mintkash.com": {
+   "ips_with_a_page": 322,
+   "one_page_and_gone": 254,
+   "read_two_or_more": 68,
+   "read_share": 0.211,
+   "depth_histogram": {
+    "1": 254,
+    "2-3": 39,
+    "4+": 29
+   },
+   "note": "counted from the top 1000 IP+path rows of the day, assets excluded; a floor, not a total",
+   "measurable": true
+  },
+  "yallarussi.com": {
+   "ips_with_a_page": 37,
+   "one_page_and_gone": 37,
+   "read_two_or_more": 0,
+   "read_share": 0.0,
+   "depth_histogram": {
+    "1": 37,
+    "2-3": 0,
+    "4+": 0
+   },
+   "note": "counted from the top 1000 IP+path rows of the day, assets excluded; a floor, not a total",
+   "measurable": false,
+   "warning": "too few IPs in the sample to publish a share - the row cap was consumed by heavy clients, so this is a sampling artifact, not a fact about readers"
+  }
+ },
+ "method": "clientIP + clientRequestPath rows filtered to edgeResponseContentTypeName \"html\", limit 10000, then assets and known machine IPs dropped",
+ "cap_note": "the 10000-row cap is per site per day; a single scraper walking thousands of paths can consume it, which leaves the lighter IPs under-sampled"
+}
