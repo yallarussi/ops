@@ -1,0 +1,27 @@
+name: preflight
+
+# A check that nothing calls is a script, not a gate. This runs the same preflight the deploy lanes
+# run, on a schedule and on demand, so a site that stops serving its ad unit, loses the Web
+# Analytics beacon or hides its slot shows up here within the hour instead of in a monthly report.
+on:
+  schedule:
+    - cron: '20 * * * *'   # hourly, on the 20th minute
+  workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/preflight.py'
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check the three sites
+        run: python scripts/preflight.py
+      # exit 1 fails the job on purpose: a red run here means a site is not serving what we think.
