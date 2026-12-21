@@ -1,6 +1,6 @@
 {
  "date": "2026-12-20",
- "generated_at": "2026-12-21T06:52:07+02:00",
+ "generated_at": "2026-12-21T06:53:40+02:00",
  "units": {
   "raw.requests": "HTTP requests (any file: html, css, js, json, pdf)",
   "raw.uniques": "Cloudflare's unique visitors for the day (approximate, includes bots)",
@@ -145,6 +145,15 @@
     "BG": 1,
     "TW": 1
    },
+   "ip_request_histogram": {
+    "1": 1635,
+    "2-5": 371,
+    "6-20": 55,
+    "21+": 74,
+    "tail_estimated": 1635,
+    "ips_seen_in_rows": 500,
+    "uniques": 2135
+   },
    "top_pages": [
     {
      "path": "/",
@@ -181,6 +190,13 @@
      "requests": 12
     }
    ],
+   "gap_to_monthly_target": {
+    "target_visits_per_month": 1000000,
+    "per_day_needed": 33333,
+    "human_strict_per_day": 1672,
+    "multiple_needed": 19.9,
+    "note": "visits are not requests; this compares the goal with the strictest daily request count we trust, so the multiple is a floor, not a forecast"
+   },
    "new_countries": [
     "HK",
     "ID",
@@ -302,6 +318,15 @@
     "PK": 2,
     "RO": 1
    },
+   "ip_request_histogram": {
+    "1": 233,
+    "2-5": 134,
+    "6-20": 34,
+    "21+": 48,
+    "tail_estimated": 4,
+    "ips_seen_in_rows": 445,
+    "uniques": 449
+   },
    "top_pages": [
     {
      "path": "/",
@@ -334,6 +359,13 @@
      "requests": 1
     }
    ],
+   "gap_to_monthly_target": {
+    "target_visits_per_month": 1000000,
+    "per_day_needed": 33333,
+    "human_strict_per_day": 1883,
+    "multiple_needed": 17.7,
+    "note": "visits are not requests; this compares the goal with the strictest daily request count we trust, so the multiple is a floor, not a forecast"
+   },
    "new_countries": [
     "HK",
     "ID",
@@ -456,6 +488,15 @@
     "BG": 1,
     "PT": 1
    },
+   "ip_request_histogram": {
+    "1": 412,
+    "2-5": 291,
+    "6-20": 40,
+    "21+": 89,
+    "tail_estimated": 332,
+    "ips_seen_in_rows": 500,
+    "uniques": 832
+   },
    "top_pages": [
     {
      "path": "/",
@@ -492,6 +533,13 @@
      "requests": 1194
     }
    ],
+   "gap_to_monthly_target": {
+    "target_visits_per_month": 1000000,
+    "per_day_needed": 33333,
+    "human_strict_per_day": 1148,
+    "multiple_needed": 29.0,
+    "note": "visits are not requests; this compares the goal with the strictest daily request count we trust, so the multiple is a floor, not a forecast"
+   },
    "new_countries": [
     "HK",
     "ID",
