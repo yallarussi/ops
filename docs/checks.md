@@ -32,6 +32,24 @@ no failures. Against a fixture with a stylesheet that 404s it reports
 `-> http://…/style.css answered 404`, so the detector fails a page that serves unstyled, which is
 the case it exists for.
 
+## One command: `scripts/preflight.py`
+
+HTTP only, no browser, no login. Runs the checks that have each failed once, on all three sites,
+and exits 1 so a deploy lane can gate on it:
+
+```bash
+python3 scripts/preflight.py            # all three
+python3 scripts/preflight.py --json     # for a workflow
+```
+
+Per site: ads.txt answers 200, the home page carries exactly one ad unit with the expected key and
+size, the Web Analytics beacon is present, `.ad-slot` is not hidden by CSS with no rule to show it,
+and one page per path family answers 200, carries the beacon and loads its stylesheet.
+
+Tested 2026-12-21: all three sites pass in 12s. The slot-visibility rule fails on the CSS that was
+live on yallarussi before the fix and passes after it, so the check catches the failure it exists
+for instead of always saying OK.
+
 ## The other checks in this repo
 
 - `scripts/site-check.py` — yallarussi data freshness (version, row counts, edge `age`/`etag`).
