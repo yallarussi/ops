@@ -51,6 +51,26 @@ Tested 2026-12-20 on the full yallarussi source (3,110 html files): `apply --ins
 0 duplicated; `revert` then `diff -r` against the pristine clone was empty — byte-identical. The
 320x50 variant was tested the same way and wrote `'height' : 50, 'width' : 320`.
 
+## The slot that exists but never shows
+
+yallarussi.com shipped `.ad-slot { display: none; }` and `.ad-slot.is-filled { display: block; }`,
+with nothing in the page adding `is-filled`. The ad script ran, the iframe was created at the right
+300x250, and the whole slot stayed `display:none` - so the site with the most pages earned nothing
+from a slot that looked installed. Diagnosed 2026-12-21 18:51 EET: `.ad-slot` computed display
+`none`, iframe 0x0.
+
+`apply` now adds one line to the site CSS when it finds that pattern:
+
+```css
+.ad-slot:has(.ad-inner iframe) { display: block; }
+```
+
+With that line the slot measured 316x295 and the iframe 300x250 on the live page, and the creative
+rendered. No JavaScript, no `is-filled`, nothing to break on the next rebuild.
+
+**Check for this on every site**: a slot is only working when the iframe has a non-zero size on the
+served page, not when the script tag is present.
+
 ## Placement
 
 - **emtehanaty `/w/…` paper pages: below the download, never above it.** Those 891 pages are the
