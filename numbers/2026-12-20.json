@@ -1,0 +1,332 @@
+{
+ "date": "2026-12-20",
+ "generated_at": "2026-12-21T06:48:50+02:00",
+ "units": {
+  "raw.requests": "HTTP requests (any file: html, css, js, json, pdf)",
+  "raw.uniques": "Cloudflare's unique visitors for the day (approximate, includes bots)",
+  "ours": "requests whose user agent is one of our own tools",
+  "human": "requests that are not ours, not an HTTP client, not a known bot - an estimate, not a person count",
+  "egypt_requests": "HTTP requests from Egypt",
+  "egypt_breakdown.human": "Egypt requests that look like a person; still a request count, not people",
+  "referrers": "requests by the referring site"
+ },
+ "source": "Cloudflare dashboard session (read-only GraphQL)",
+ "caveat": "raw counts include our own tools and crawlers. human = requests that are not ours, not an HTTP client, and not a known bot. egypt_requests is the audience signal. Search crawlers (Ahrefs, GPTBot, Bing, Yandex) count as not-human but must not be blocked.",
+ "sites": {
+  "emtehanaty.com": {
+   "raw": {
+    "uniques": 2135,
+    "pageviews": 39653,
+    "requests": 46658,
+    "bytes": 371946228
+   },
+   "ours": 4566,
+   "human": 18773,
+   "not_human": {
+    "tooling": 12423,
+    "bots_and_crawlers": 10958
+   },
+   "counted_requests": 46720,
+   "egypt_requests": 2766,
+   "egypt_breakdown": {
+    "ours": 0,
+    "tooling": 0,
+    "bots": 0,
+    "human": 2766,
+    "distinct_ips_seen": 20
+   },
+   "referrers": {
+    "available": false,
+    "reason": "unknown field \"referer\""
+   },
+   "countries": {
+    "US": 33787,
+    "AU": 4427,
+    "EG": 2766,
+    "PL": 1681,
+    "GB": 1418,
+    "SG": 818,
+    "RU": 383,
+    "FR": 346,
+    "TH": 276,
+    "BR": 275,
+    "IT": 205,
+    "NL": 87,
+    "CH": 75,
+    "RO": 63,
+    "DE": 29,
+    "KR": 20,
+    "CN": 14,
+    "SA": 13,
+    "KW": 11,
+    "IE": 9,
+    "JP": 7,
+    "HK": 7,
+    "CA": 6,
+    "UA": 6,
+    "FI": 3,
+    "BE": 3,
+    "MY": 3,
+    "MX": 3,
+    "LT": 2,
+    "ID": 2,
+    "IN": 2,
+    "TR": 1,
+    "SE": 1,
+    "BG": 1,
+    "TW": 1
+   },
+   "top_pages": [
+    {
+     "path": "/",
+     "count": 634
+    },
+    {
+     "path": "/g/g2s/",
+     "count": 458
+    },
+    {
+     "path": "/g/g1s/",
+     "count": 219
+    }
+   ],
+   "top_our_agents": [
+    {
+     "agent": "site-auditor/1.0 (+https://github.com)",
+     "requests": 2431
+    },
+    {
+     "agent": "InstinctBot/1.0 (+https://yallarussi.com/bot)",
+     "requests": 1599
+    },
+    {
+     "agent": "yallarussi-seo/1.0 (+site-audit; contact@yallarussi.com)",
+     "requests": 497
+    },
+    {
+     "agent": "yallarussi-indexnow/1.0",
+     "requests": 26
+    },
+    {
+     "agent": "InstinctBot/1.0",
+     "requests": 12
+    }
+   ],
+   "new_countries": [
+    "HK",
+    "ID",
+    "KW",
+    "MY",
+    "SA"
+   ]
+  },
+  "mintkash.com": {
+   "raw": {
+    "uniques": 449,
+    "pageviews": 3665,
+    "requests": 9272,
+    "bytes": 132037033
+   },
+   "ours": 77,
+   "human": 7088,
+   "not_human": {
+    "tooling": 1701,
+    "bots_and_crawlers": 1852
+   },
+   "counted_requests": 10718,
+   "egypt_requests": 98,
+   "egypt_breakdown": {
+    "ours": 0,
+    "tooling": 0,
+    "bots": 18,
+    "human": 80,
+    "distinct_ips_seen": 6
+   },
+   "referrers": {
+    "available": false,
+    "reason": "unknown field \"referer\""
+   },
+   "countries": {
+    "US": 8113,
+    "PL": 632,
+    "HK": 295,
+    "FI": 285,
+    "CL": 275,
+    "NL": 205,
+    "SG": 161,
+    "FR": 106,
+    "EG": 98,
+    "DE": 94,
+    "GB": 75,
+    "CA": 72,
+    "AU": 53,
+    "CH": 51,
+    "CN": 42,
+    "IT": 35,
+    "JP": 30,
+    "KR": 23,
+    "MX": 16,
+    "BE": 13,
+    "IN": 12,
+    "IE": 10,
+    "BR": 9,
+    "UA": 8,
+    "TH": 6,
+    "AT": 3,
+    "SE": 3,
+    "TR": 3,
+    "ID": 2,
+    "MY": 2,
+    "PK": 2,
+    "RO": 1
+   },
+   "top_pages": [
+    {
+     "path": "/",
+     "count": 1436
+    },
+    {
+     "path": "/signup",
+     "count": 881
+    },
+    {
+     "path": "/app/",
+     "count": 417
+    }
+   ],
+   "top_our_agents": [
+    {
+     "agent": "InstinctBot/1.0 (+https://yallarussi.com/bot)",
+     "requests": 74
+    },
+    {
+     "agent": "InstinctBot/1.0",
+     "requests": 1
+    },
+    {
+     "agent": "Mozilla/5.0 (compatible; site-audit/1.0)",
+     "requests": 1
+    },
+    {
+     "agent": "DomainScout-LiveSites/1.0 (+https://github.com/Oldshue/Domai",
+     "requests": 1
+    }
+   ],
+   "new_countries": [
+    "HK",
+    "ID",
+    "MY",
+    "PK"
+   ]
+  },
+  "yallarussi.com": {
+   "raw": {
+    "uniques": 832,
+    "pageviews": 114765,
+    "requests": 145846,
+    "bytes": 2787222760
+   },
+   "ours": 4901,
+   "human": 82664,
+   "not_human": {
+    "tooling": 36220,
+    "bots_and_crawlers": 50670
+   },
+   "counted_requests": 174455,
+   "egypt_requests": 313,
+   "egypt_breakdown": {
+    "ours": 0,
+    "tooling": 0,
+    "bots": 83,
+    "human": 230,
+    "distinct_ips_seen": 6
+   },
+   "referrers": {
+    "available": false,
+    "reason": "unknown field \"referer\""
+   },
+   "countries": {
+    "US": 164035,
+    "DE": 7033,
+    "FR": 1031,
+    "RU": 604,
+    "EG": 313,
+    "IL": 289,
+    "GB": 243,
+    "VN": 159,
+    "SG": 159,
+    "CA": 151,
+    "NL": 94,
+    "CH": 70,
+    "PL": 58,
+    "TR": 38,
+    "KR": 36,
+    "NO": 28,
+    "JP": 24,
+    "BE": 22,
+    "CN": 17,
+    "BR": 15,
+    "IE": 13,
+    "MY": 9,
+    "TH": 8,
+    "HK": 7,
+    "FI": 3,
+    "PK": 3,
+    "SE": 3,
+    "ID": 3,
+    "AU": 2,
+    "MX": 1,
+    "UA": 1,
+    "UZ": 1,
+    "BG": 1,
+    "PT": 1
+   },
+   "top_pages": [
+    {
+     "path": "/",
+     "count": 1035
+    },
+    {
+     "path": "/app",
+     "count": 219
+    },
+    {
+     "path": "/pronounce",
+     "count": 216
+    }
+   ],
+   "top_our_agents": [
+    {
+     "agent": "Mozilla/5.0 (compatible; YallaRussiAudit/1.0)",
+     "requests": 3095
+    },
+    {
+     "agent": "site-auditor/1.0 (+https://github.com)",
+     "requests": 1194
+    },
+    {
+     "agent": "InstinctBot/1.0 (+https://yallarussi.com/bot)",
+     "requests": 430
+    },
+    {
+     "agent": "yallarussi-indexnow/1.0",
+     "requests": 147
+    },
+    {
+     "agent": "InstinctBot/1.0",
+     "requests": 24
+    }
+   ],
+   "new_countries": [
+    "HK",
+    "ID",
+    "IL",
+    "MY",
+    "NO",
+    "PK",
+    "PT",
+    "UZ"
+   ]
+  }
+ }
+}
