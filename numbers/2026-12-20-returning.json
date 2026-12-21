@@ -1,0 +1,63 @@
+{
+ "end": "2026-12-20",
+ "days": 7,
+ "sites": {
+  "emtehanaty.com": {
+   "days_covered": 7,
+   "ips_seen_at_least_once": 929,
+   "returning_ips": 71,
+   "returning_share": 0.076,
+   "returning_by_days_seen": {
+    "2": 71
+   },
+   "per_day_ip_rows": {
+    "2026-12-14": 0,
+    "2026-12-15": 0,
+    "2026-12-16": 0,
+    "2026-12-17": 0,
+    "2026-12-18": 0,
+    "2026-12-19": 500,
+    "2026-12-20": 500
+   },
+   "note": "the dump holds at most 500 IPs per day, so this is returning IPs among the busiest ones; it is a floor, not a total"
+  },
+  "mintkash.com": {
+   "days_covered": 7,
+   "ips_seen_at_least_once": 792,
+   "returning_ips": 17,
+   "returning_share": 0.021,
+   "returning_by_days_seen": {
+    "2": 17
+   },
+   "per_day_ip_rows": {
+    "2026-12-14": 0,
+    "2026-12-15": 0,
+    "2026-12-16": 0,
+    "2026-12-17": 0,
+    "2026-12-18": 0,
+    "2026-12-19": 364,
+    "2026-12-20": 445
+   },
+   "note": "the dump holds at most 500 IPs per day, so this is returning IPs among the busiest ones; it is a floor, not a total"
+  },
+  "yallarussi.com": {
+   "days_covered": 7,
+   "ips_seen_at_least_once": 951,
+   "returning_ips": 49,
+   "returning_share": 0.052,
+   "returning_by_days_seen": {
+    "2": 49
+   },
+   "per_day_ip_rows": {
+    "2026-12-14": 0,
+    "2026-12-15": 0,
+    "2026-12-16": 0,
+    "2026-12-17": 0,
+    "2026-12-18": 0,
+    "2026-12-19": 500,
+    "2026-12-20": 500
+   },
+   "note": "the dump holds at most 500 IPs per day, so this is returning IPs among the busiest ones; it is a floor, not a total"
+  }
+ }
+}
