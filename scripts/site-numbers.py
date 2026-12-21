@@ -29,6 +29,8 @@ CAIRO = datetime.timezone(datetime.timedelta(hours=2))
 OURS_MARKERS = (
     'instinctbot', 'site-mirror', 'yallarussiaudit', 'yallarussi-indexnow', 'yallarussi-competitor',
     'emtehanaty-api', 'hreflang gate', 'indexnow', 'audit', 'gate',
+    # deploy-lane verification: found on 2026-12-20 as the two biggest "human" IPs on yallarussi
+    'deploy-verify', 'site-check', 'mozilla/5.0 verify',
 )
 # Generic HTTP clients: tooling or scanners, never a person reading the site.
 TOOLING_MARKERS = ('curl', 'wget', 'python-requests', 'python-urllib', 'go-http', 'httpclient',
@@ -41,6 +43,10 @@ BOT_MARKERS = (
     'zgrab', 'masscan', 'nmap', 'expanse', 'nuclei', 'censys', 'shodan', 'firebase',
     'nginx-ssl', 'early hints',
 )
+# Machine traffic: one IP or one user agent doing the work of a crowd. A real reader does not
+# send 200 requests a day, and a real audience does not arrive on one user agent string.
+MACHINE_IP_THRESHOLD = 200      # requests from a single IP in a single day
+MACHINE_UA_SHARE = 0.5          # one user agent carrying more than half the day's counted requests
 NOISE_PREFIX = ('/cdn-cgi', '/.well-known', '/assets/', '/_next/')
 NOISE_EXT = ('.css', '.js', '.mjs', '.png', '.jpg', '.jpeg', '.webp', '.svg', '.ico',
              '.woff', '.woff2', '.ttf', '.webmanifest', '.xml', '.txt', '.map', '.json')
@@ -59,7 +65,10 @@ DIM_Q = """query($zone:String!,$since:Time,$until:Time){
 
 def bucket(ua):
     """ours | tooling | bot | human"""
-    low = (ua or '').lower()
+    low = (ua or '').strip().lower()
+    # a bare "Mozilla/5.0" with no browser tokens is a script, never a reader
+    if low in ('mozilla/5.0', 'mozilla'):
+        return 'tooling'
     if any(m in low for m in OURS_MARKERS):
         return 'ours'
     if any(m in low for m in TOOLING_MARKERS):
@@ -110,6 +119,45 @@ SEARCH_REFERRERS = ('google.', 'bing.', 'yandex.', 'duckduckgo.', 'search.yahoo'
 SOCIAL_REFERRERS = ('facebook.', 'instagram.', 't.co', 'twitter.', 'x.com', 'tiktok.', 'linkedin.', 'telegram', 'whatsapp')
 
 
+def machine_profile(ips, uas, counted):
+    """How much of the day is one machine rather than an audience.
+
+    Two independent signals, and we take the larger of the two because they usually describe the
+    same traffic: a single IP over the threshold, or a single browser user agent carrying more than
+    half of the day. The IP signal is converted to a share of the dimension total first, because the
+    dimension rows and the daily request total are counted differently and adding them raw
+    overstates the machine block. It is a union estimate, not an exact set - say so wherever it is
+    published.
+    """
+    heavy = [x for x in ips if x['n'] > MACHINE_IP_THRESHOLD]
+    ip_total = sum(x['n'] for x in ips) or 0
+    heavy_requests = sum(x['n'] for x in heavy)
+    heavy_share = (heavy_requests / ip_total) if ip_total else 0.0
+    from_ips = round(heavy_share * counted) if counted else 0
+    dominant = None
+    for x in sorted(uas, key=lambda y: -y['n']):
+        if bucket(x['v']) == 'human' and counted and x['n'] > MACHINE_UA_SHARE * counted:
+            dominant = x
+            break
+    from_ua = dominant['n'] if dominant else 0
+    signal = max(from_ips, from_ua)
+    share = min(1.0, (signal / counted) if counted else 0.0)
+    return {
+        'requests': round(share * counted) if counted else signal,
+        'share_of_counted': round(share, 3),
+        'ip_threshold': MACHINE_IP_THRESHOLD,
+        'ua_share_threshold': MACHINE_UA_SHARE,
+        'heavy_ips': [{'ip': x['v'], 'requests': x['n']} for x in sorted(heavy, key=lambda y: -y['n'])[:5]],
+        'heavy_ip_count': len(heavy),
+        'heavy_ip_requests': heavy_requests,
+        'heavy_ip_share_of_ip_total': round(heavy_share, 3),
+        'dominant_ua': (dominant['v'][:90] if dominant else None),
+        'dominant_ua_requests': from_ua,
+        'note': 'union estimate: the larger of (share of requests coming from IPs over the threshold) '
+                'and (requests from a single dominant browser user agent); not an exact set',
+    }
+
+
 def summarise(site):
     totals = (site.get('totals') or [{}])[0] or {}
     s = totals.get('sum') or {}
@@ -145,16 +193,26 @@ def summarise(site):
                  'reason': site.get('referer_error') or
                            'the referer dimension is not available on this zone plan - '
                            'use Search Console or Cloudflare Web Analytics for referrers'})
+    machine = machine_profile(site.get('ips') or [], uas, counted)
+    machine['requests_of_raw'] = round(machine['share_of_counted'] * (s.get('requests') or 0))
+    eg_machine = machine_profile(eg_ips, eg_uas, sum(x['n'] for x in eg_uas))
+    eg_machine['requests_of_raw'] = round(eg_machine['share_of_counted'] * egypt)
     return {
         'raw': {'uniques': u.get('uniques'), 'pageviews': s.get('pageViews'),
                 'requests': s.get('requests'), 'bytes': s.get('bytes')},
         'ours': sums['ours'],
         'human': sums['human'],
+        'human_strict': max(0, round(sums['human'] * (1 - machine['share_of_counted']))),
+        'machine': machine,
+        'uniques_after_machine': max(0, (u.get('uniques') or 0) - machine['heavy_ip_count']),
         'not_human': {'tooling': sums['tooling'], 'bots_and_crawlers': sums['bot']},
         'counted_requests': counted,
         'egypt_requests': egypt,
         'egypt_breakdown': {'ours': eg_sum['ours'], 'tooling': eg_sum['tooling'],
                             'bots': eg_sum['bot'], 'human': eg_sum['human'],
+                            'machine': eg_machine['requests'],
+                            'human_strict': max(0, round(eg_sum['human'] * (1 - eg_machine['share_of_counted']))),
+                            'machine_detail': eg_machine,
                             'distinct_ips_seen': len(eg_ips)},
         'referrers': referers,
         'countries': {x['v']: x['n'] for x in (site.get('countries') or [])},
@@ -198,14 +256,20 @@ def main():
                'raw.uniques': "Cloudflare's unique visitors for the day (approximate, includes bots)",
                'ours': 'requests whose user agent is one of our own tools',
                'human': 'requests that are not ours, not an HTTP client, not a known bot - an estimate, not a person count',
+               'human_strict': 'human minus the machine block: the number to quote',
+               'machine': 'requests from IPs over 200/day, or from one browser user agent carrying more than half the day (union estimate)',
+               'uniques_after_machine': "Cloudflare's uniques minus the number of IPs over the threshold - an approximation",
                'egypt_requests': 'HTTP requests from Egypt',
                'egypt_breakdown.human': 'Egypt requests that look like a person; still a request count, not people',
                'referrers': 'requests by the referring site',
            },
            'source': source,
            'caveat': 'raw counts include our own tools and crawlers. human = requests that are not ours, '
-                     'not an HTTP client, and not a known bot. egypt_requests is the audience signal. '
-                     'Search crawlers (Ahrefs, GPTBot, Bing, Yandex) count as not-human but must not be blocked.',
+                     'not an HTTP client, and not a known bot; human_strict = human minus the machine '
+                     'block (IPs over 200 requests/day, or one dominant browser user agent). Quote '
+                     'human_strict and uniques_after_machine, never bare human. uniques is unique IPs, '
+                     'not people. Search crawlers (Ahrefs, GPTBot, Bing, Yandex) count as not-human but '
+                     'must not be blocked.',
            'sites': {name: summarise(site) for name, site in dump['sites'].items()}}
     for rec in out['sites'].values():
         rec['new_countries'] = sorted(set((rec.get('countries') or {}).keys()) - seen_countries) if seen_countries else []
