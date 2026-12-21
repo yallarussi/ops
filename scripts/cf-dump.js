@@ -27,7 +27,33 @@ const TOTALS = 'query($z:String!,$d:Date){viewer{zones(filter:{zoneTag:$z}){http
 const DIM = (dim, limit) => 'query($z:String!,$s:Time,$u:Time){viewer{zones(filter:{zoneTag:$z}){httpRequestsAdaptiveGroups(limit:' + limit + ',filter:{datetime_geq:$s,datetime_leq:$u},orderBy:[count_DESC]){count dimensions{' + dim + '}}}}}';
 const DIM_EG = (dim, limit) => 'query($z:String!,$s:Time,$u:Time){viewer{zones(filter:{zoneTag:$z}){httpRequestsAdaptiveGroups(limit:' + limit + ',filter:{datetime_geq:$s,datetime_leq:$u,clientCountryName:"EG"},orderBy:[count_DESC]){count dimensions{' + dim + '}}}}}';
 
+// Web Analytics (RUM): the only visitor count that is not a request count. A crawler that runs no
+// JavaScript never appears here, which is exactly why it is the number to quote.
+const ACCOUNT = '8c551e84b4d76e31e0f0634dee2ad4a7';
+const SITE_TAGS = {
+  'yallarussi.com': 'aba3574b4bc94c82934bc36409c963b1',
+  'emtehanaty.com': '683b8ec3cae1435eb88e68a5fa929f69',
+  'mintkash.com': 'cc17feb7e5a2454683400b998316a971',
+};
+const RUM = 'query($a:String!,$d:Date){viewer{accounts(filter:{accountTag:$a}){rumPageloadEventsAdaptiveGroups(limit:50,filter:{date_geq:$d,date_leq:$d}){count sum{visits} dimensions{siteTag date}}}}}';
+
+async function rum(day) {
+  const r = await fetch('/api/v4/graphql', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({query: RUM, variables: {a: ACCOUNT, d: day}}),
+  });
+  const j = await r.json();
+  if (j.errors) return {error: j.errors.map((e) => e.message).slice(0, 1)};
+  const acc = (((j.data || {}).viewer || {}).accounts || [{}])[0] || {};
+  const byTag = {};
+  for (const g of acc.rumPageloadEventsAdaptiveGroups || []) {
+    byTag[g.dimensions.siteTag] = {pageviews: g.count, visits: (g.sum || {}).visits};
+  }
+  return byTag;
+}
+
 const out = {day: DAY, sites: {}};
+const rumByTag = await rum(DAY);
 for (const [name, z] of Object.entries(ZONES)) {
   const t = await gql(TOTALS, {z, d: DAY});
   const ua = await gql(DIM('userAgent', 200), {z, s: since, u: until});
@@ -47,6 +73,8 @@ for (const [name, z] of Object.entries(ZONES)) {
     eg_ips: (egIp.groups || []).map((g) => ({n: g.count, v: g.dimensions.clientIP})),
     referers: (referer.groups || []).map((g) => ({n: g.count, v: g.dimensions.referer})),
     referer_error: referer.error ? (referer.error[0] || 'referer unavailable') : null,
+    web_analytics: (rumByTag.error ? {error: rumByTag.error[0]}
+                    : (rumByTag[SITE_TAGS[name]] || {pageviews: null, visits: null})),
   };
 }
 return out;
