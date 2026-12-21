@@ -1,6 +1,6 @@
 {
  "date": "2026-12-20",
- "generated_at": "2026-12-21T06:53:40+02:00",
+ "generated_at": "2026-12-21T06:56:04+02:00",
  "units": {
   "raw.requests": "HTTP requests (any file: html, css, js, json, pdf)",
   "raw.uniques": "Cloudflare's unique visitors for the day (approximate, includes bots)",
@@ -62,6 +62,7 @@
     "requests_of_raw": 42086
    },
    "uniques_after_machine": 2108,
+   "unique_ips_after_machine": 2108,
    "not_human": {
     "tooling": 14132,
     "bots_and_crawlers": 10958
@@ -251,6 +252,7 @@
     "requests_of_raw": 6778
    },
    "uniques_after_machine": 436,
+   "unique_ips_after_machine": 436,
    "not_human": {
     "tooling": 1790,
     "bots_and_crawlers": 1852
@@ -419,6 +421,7 @@
     "requests_of_raw": 141616
    },
    "uniques_after_machine": 799,
+   "unique_ips_after_machine": 799,
    "not_human": {
     "tooling": 49332,
     "bots_and_crawlers": 50670
