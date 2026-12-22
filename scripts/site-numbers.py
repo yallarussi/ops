@@ -99,15 +99,26 @@ def gql(token, query, variables):
 
 def api_dump(token, day):
     """Shape the API results exactly like cf-dump.js so one formatter serves both."""
-    out = {'day': day, 'sites': {}}
+    out = {'day': day, 'sites': {}, 'errors': []}
     for name, zid in ZONES.items():
         t = gql(token, TOTALS_Q, {'zone': zid, 'd': day})
+        # A refused query is not a quiet day. Without this, a token that cannot read analytics
+        # produced a full report of zeros - a number that looks like an answer and is not one.
+        if t.get('errors'):
+            out['errors'].append({'site': name, 'query': 'totals',
+                                  'message': '; '.join(str(e.get('message')) for e in t['errors'])[:300]})
         rec = {'totals': (((t.get('data') or {}).get('viewer') or {}).get('zones') or [{}])[0].get('httpRequests1dGroups') or []}
+        # clientRequestHTTPHost is what separates the marketing site from the app: both live on the
+        # same zone, so a zone-wide number was one number for two different things.
         for key, dim, limit in (('user_agents', 'userAgent', 200), ('ips', 'clientIP', 20),
                                 ('countries', 'clientCountryName', 50),
-                                ('paths', 'clientRequestPath', 60)):
+                                ('paths', 'clientRequestPath', 60),
+                                ('hosts', 'clientRequestHttpHost', 20)):
             d = gql(token, DIM_Q % (limit, dim), {'zone': zid, 'since': f'{day}T00:00:00Z',
                                                   'until': f'{day}T23:59:59Z'})
+            if d.get('errors'):
+                out['errors'].append({'site': name, 'query': key,
+                                      'message': '; '.join(str(e.get('message')) for e in d['errors'])[:300]})
             zone = (((d.get('data') or {}).get('viewer') or {}).get('zones') or [{}])[0]
             rec[key] = [{'n': g['count'], 'v': list(g['dimensions'].values())[0]}
                         for g in (zone.get('httpRequestsAdaptiveGroups') or [])]
@@ -264,6 +275,7 @@ def summarise(site):
         'referrers': referers,
         'countries': {x['v']: x['n'] for x in (site.get('countries') or [])},
         'ip_request_histogram': ip_histogram(site.get('ips') or [], u.get('uniques')),
+        'hosts': [{'host': x['v'], 'requests': x['n']} for x in (site.get('hosts') or [])],
         'top_pages': top_pages,
         'top_our_agents': [{'agent': x['v'][:60], 'requests': x['n']} for x in top_ours],
         'web_analytics': web_analytics(site),
@@ -284,6 +296,11 @@ def main():
         day = args[0] if args else (datetime.datetime.now(CAIRO).date() - datetime.timedelta(days=1)).isoformat()
         dump = api_dump(token, day)
         source = 'Cloudflare zone analytics API'
+
+    if dump.get('errors'):
+        print(json.dumps({'error': 'the analytics query was refused - refusing to write zeros',
+                          'errors': dump['errors']}, ensure_ascii=False, indent=1))
+        return 2
 
     # countries never seen before in any earlier numbers file
     seen_countries = set()
