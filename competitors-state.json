@@ -240,7 +240,67 @@
      "sitemap_note": "https://mezhdunami.org/sitemap.xml: no <loc>; https://mezhdunami.org/sitemap_index.xml: no <loc>"
     }
    }
+  },
+  {
+   "date": "2026-12-22",
+   "sites": {
+    "almanahj-eg": {
+     "track": "exam-eg",
+     "url": "https://www.almanahj.com/eg/",
+     "status": 200,
+     "bytes": 33366,
+     "text_len": 508,
+     "fingerprint": "d3eeaecbb37471c8",
+     "title": "جميع الملفات التعليمية في مصر | المناهج المصرية",
+     "sitemap_pages": 7980,
+     "sitemap_source": "https://www.almanahj.com/sitemap.xml"
+    },
+    "russianforfree": {
+     "track": "russian",
+     "url": "https://russianforfree.com/",
+     "status": 200,
+     "bytes": 143182,
+     "text_len": 7981,
+     "fingerprint": "548ee092dfc064fd",
+     "title": "Learn Russian for Free - Russian language lessons, texts &amp; more",
+     "sitemap_pages": 674,
+     "sitemap_source": "https://russianforfree.com/sitemap.xml"
+    },
+    "learnrussianstepbystep": {
+     "track": "russian",
+     "url": "https://learnrussianstepbystep.com/",
+     "status": 200,
+     "bytes": 53152,
+     "text_len": 7592,
+     "fingerprint": "a0d23dd79b986a4f",
+     "title": "Learn Russian Online and Free - Grammar and Vocabulary Audio Course",
+     "sitemap_pages": 471,
+     "sitemap_source": "https://learnrussianstepbystep.com/sitemap.xml (index of 3)"
+    },
+    "masterrussian": {
+     "track": "russian",
+     "url": "https://www.masterrussian.com/",
+     "status": 200,
+     "bytes": 29757,
+     "text_len": 6511,
+     "fingerprint": "c4bd0899867d6749",
+     "title": "Learn Russian Language - Beginning to Advanced Russian",
+     "sitemap_pages": 2300,
+     "sitemap_source": "https://www.masterrussian.com/sitemap.xml"
+    },
+    "mezhdunami": {
+     "track": "russian",
+     "url": "https://mezhdunami.org/",
+     "status": 200,
+     "bytes": 30943,
+     "text_len": 6992,
+     "fingerprint": "bf64ab2bd2bbbe77",
+     "title": "Между нами: A Comprehensive Introduction to Russian",
+     "sitemap_pages": 287,
+     "sitemap_source": "https://mezhdunami.org/sitemap.xml"
+    }
+   }
   }
  ],
- "last_run": "2026-12-21"
+ "last_run": "2026-12-22"
 }
