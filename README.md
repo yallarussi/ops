@@ -28,3 +28,14 @@ gh workflow run uptime --repo yallarussi/ops
 gh workflow run indexnow --repo yallarussi/ops
 gh workflow run mintkash-push --repo yallarussi/ops
 ```
+
+## الأرقام: من فين بتيجي، وإيه اللي مش شغال
+
+`scripts/site-numbers.py` ليه مسارين، وواحد منهم بس بيشتغل دلوقتي:
+
+1. **الشغال: `--dump`** — `scripts/cf-dump.js` بيتنفذ جوه جلسة Cloudflare dashboard في متصفح، بيكتب `dump.json`، والسكريبت بيقراه. ده مصدر كل ملف في `numbers/` بتاريخ ٢٠٢٦-١٢-١٩ و٢٠٢٦-١٢-٢٠.
+2. **المش شغال: مسار `CLOUDFLARE_API_TOKEN`** — التوكن اللي في الـvault (توكن مينتكاش) **مش عنده `com.cloudflare.api.account.zone.analytics.read`**، فكل استعلام بيرجع permission error. قبل ٢٢ ديسمبر كان السكريبت بيكتب **تقرير أصفار كامل** في الحالة دي ويحفظه في `numbers/`. دلوقتي بيجمع الأخطاء، بيطبعها، وبيرجع 2 **من غير ما يكتب أي ملف**.
+
+**يعني: أي صفر في الأرقام، اتأكد الأول إنه قياس مش صلاحية.** الصفر اللي جاي من permission error شكله زي يوم هادي بالظبط.
+
+`scripts/beacon-check.py` بوابة تانية لنفس السبب: صفحة من غير بيكن مش مكسورة للزائر، فمفيش حاجة بتمسكها غير فحص بعد كل ديبلوي. `python3 scripts/beacon-check.py` — exit 1 لو أي صفحة فشلت.
