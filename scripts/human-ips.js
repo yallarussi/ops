@@ -95,7 +95,15 @@ async function identity(z) {
   return {rows: zone.httpRequestsAdaptiveGroups || []};
 }
 
-const out = {from: FROM, to: TO, thresholds: {MIN_MINUTES: MIN_MINUTES, MIN_PATHS: MIN_PATHS,
+const out = {from: FROM, to: TO,
+  read_first: [
+    'Every number here is an IP count. It is not a visitor count and not a head count.',
+    'passed lists IPs that behaved like a person: a real browser user agent, human pace, not our tooling, ' +
+    'not a crawler, not a cloud or proxy range. Read the list, do not just take its length.',
+    'A shared carrier NAT IP can carry a person and our own browser at once, so a passing IP is evidence ' +
+    'of a person, not proof of one.',
+  ],
+  thresholds: {MIN_MINUTES: MIN_MINUTES, MIN_PATHS: MIN_PATHS,
   MAX_PATHS_PER_MIN: MAX_PATHS_PER_MIN, MAX_PAGEVIEWS: MAX_PAGEVIEWS}, sites: {}};
 
 for (const name of Object.keys(ZONES)) {
