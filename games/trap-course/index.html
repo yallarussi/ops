@@ -5,9 +5,9 @@
 <title>Snareway</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#070a14">
-<meta name="description" content="Snareway - build a course of traps, then survive one. Three courses against the clock.">
+<meta name="description" content="Snareway - build a course of traps, then survive one. Four courses against the clock.">
 <meta property="og:title" content="Snareway">
-<meta property="og:description" content="Build a course of traps, then survive one. Three courses against the clock.">
+<meta property="og:description" content="Build a course of traps, then survive one. Four courses against the clock.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <style>
@@ -1073,10 +1073,23 @@ function nextFromTrack() {
   if (act === 'build') { openBuild(false); return; }
   if (G.ci < COURSES.length - 1) {
     var nextCi = G.ci + 1;
+    var btn = $('btnNext');
+    /* one ad request at a time: the button is the only way forward, so block it
+       until the ad finishes or fails (CrazyGames: no chained ads, UI blocked) */
+    if (btn.dataset.busy === '1') return;
+    btn.dataset.busy = '1';
+    var label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Loading...';
     CG.ad({
       start: function () { if (AC) { try { AC.suspend(); } catch (e) {} } },
       end: function () { if (AC && !muted && !CG.isMuted()) { try { AC.resume(); } catch (e) {} } },
-      done: function () { loadCourse(nextCi); }
+      done: function () {
+        btn.dataset.busy = '';
+        btn.disabled = false;
+        btn.textContent = label;
+        loadCourse(nextCi);
+      }
     });
     return;
   }
