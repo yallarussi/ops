@@ -2,20 +2,23 @@
  "date": "2026-12-20",
  "generated_at": "2026-12-21T06:56:04+02:00",
  "units": {
-  "raw.requests": "HTTP requests including bots and our own tools - NOT visits",
-  "raw.uniques": "Cloudflare's unique visitors for the day (approximate, includes bots)",
-  "ours": "requests whose user agent is one of our own tools",
-  "human": "requests that are not ours, not an HTTP client, not a known bot - an estimate, not a person count",
-  "human_strict": "human minus the machine block: the number to quote",
+  "raw.requests": "HTTP requests (any file: html, css, js, json, pdf). Bots and our tools included.",
+  "raw.pageviews": "HTML page views as counted by Cloudflare (requests, not people)",
+  "raw.uniques": "unique IP addresses for the day, bots included. An IP count, NOT visitors.",
+  "our_tooling_requests": "requests whose user agent is one of our own tools. Us, not an audience.",
+  "human": "requests that are not ours, not an HTTP client, not a known bot. An estimate, not a person count.",
+  "human_strict": "human minus the machine block. The number to quote, and still an ESTIMATE of requests, not people.",
   "machine": "requests from IPs over 200/day, or from one browser user agent carrying more than half the day (union estimate)",
-  "uniques_after_machine": "Cloudflare's uniques minus the number of IPs over the threshold - an approximation",
-  "egypt_requests": "HTTP requests from Egypt",
-  "egypt_breakdown.human": "Egypt requests that look like a person; still a request count, not people",
+  "not_human.tooling": "requests from generic HTTP clients: scanners and our own scripts",
+  "not_human.bots_and_crawlers": "requests from named crawlers and scanners. Search crawlers are wanted and must not be blocked.",
+  "egypt_requests": "HTTP requests from Egypt. A request count.",
+  "egypt_breakdown.human_strict": "Egypt requests that survive the same filter. An estimate, not people.",
+  "ip_request_histogram": "how many IPs made how many requests. The shape of the traffic, not a head count.",
   "referrers": "requests by the referring site",
-  "web_analytics.visits": "visits from browsers that ran the Web Analytics beacon, bots excluded - the number to quote as visitors"
+  "web_analytics.visits": "the only visitor count in this file: Cloudflare Web Analytics, JavaScript beacon, bots that run no JavaScript never appear"
  },
  "source": "Cloudflare dashboard session (read-only GraphQL)",
- "caveat": "raw request counts are not visits. On 2026-12-20 yallarussi logged 145,846 requests and 57 Web Analytics visits; the requests are mostly bots and our own tooling. Quote web_analytics.visits for audience, raw requests only in a footnote, and never call a raw request a visitor.",
+ "caveat": "raw counts include our own tools and crawlers, so they are never an audience. human and human_strict are estimates built from user agent and IP behaviour, and they are request counts, not people. Quote human_strict for traffic, and quote web_analytics.visits for visitors; nothing else in this file is a visitor number. Search crawlers (Ahrefs, GPTBot, Bing, Yandex) count as not-human but must not be blocked. No figure here is produced by subtracting an IP count from another count: that subtraction was removed on 2026-12-22 because it left the heavy IPs requests in place.",
  "sites": {
   "emtehanaty.com": {
    "raw": {
@@ -24,7 +27,6 @@
     "requests": 46658,
     "bytes": 371946228
    },
-   "ours": 4566,
    "human": 17064,
    "human_strict": 1672,
    "machine": {
@@ -62,8 +64,6 @@
     "note": "union estimate: the larger of (share of requests coming from IPs over the threshold) and (requests from a single dominant browser user agent); not an exact set",
     "requests_of_raw": 42086
    },
-   "uniques_after_machine": 2108,
-   "unique_ips_after_machine": 2108,
    "not_human": {
     "tooling": 14132,
     "bots_and_crawlers": 10958
@@ -71,7 +71,6 @@
    "counted_requests": 46720,
    "egypt_requests": 2766,
    "egypt_breakdown": {
-    "ours": 0,
     "tooling": 0,
     "bots": 0,
     "human": 2766,
@@ -104,7 +103,8 @@
      "note": "union estimate: the larger of (share of requests coming from IPs over the threshold) and (requests from a single dominant browser user agent); not an exact set",
      "requests_of_raw": 2741
     },
-    "distinct_ips_seen": 20
+    "distinct_ips_seen": 20,
+    "our_tooling_requests": 0
    },
    "referrers": {
     "available": false,
@@ -220,7 +220,9 @@
     "raw_over_visits": 5184,
     "outside_machine_over_visits": 508,
     "note": "raw and outside-machine are HTTP requests, not visitors; web_analytics visits are the only visitor count here"
-   }
+   },
+   "our_tooling_requests": 4566,
+   "headline": "46658 requests (bots and our own tools included) | 4566 of them are our own tooling, not traffic | human_strict estimate 1672 requests from people (an ESTIMATE, not a person count) | Web Analytics visits 9 (the only visitor count here)"
   },
   "mintkash.com": {
    "raw": {
@@ -229,7 +231,6 @@
     "requests": 9272,
     "bytes": 132037033
    },
-   "ours": 77,
    "human": 6999,
    "human_strict": 1883,
    "machine": {
@@ -267,8 +268,6 @@
     "note": "union estimate: the larger of (share of requests coming from IPs over the threshold) and (requests from a single dominant browser user agent); not an exact set",
     "requests_of_raw": 6778
    },
-   "uniques_after_machine": 436,
-   "unique_ips_after_machine": 436,
    "not_human": {
     "tooling": 1790,
     "bots_and_crawlers": 1852
@@ -276,7 +275,6 @@
    "counted_requests": 10718,
    "egypt_requests": 98,
    "egypt_breakdown": {
-    "ours": 0,
     "tooling": 0,
     "bots": 18,
     "human": 80,
@@ -296,7 +294,8 @@
      "note": "union estimate: the larger of (share of requests coming from IPs over the threshold) and (requests from a single dominant browser user agent); not an exact set",
      "requests_of_raw": 68
     },
-    "distinct_ips_seen": 6
+    "distinct_ips_seen": 6,
+    "our_tooling_requests": 0
    },
    "referrers": {
     "available": false,
@@ -404,7 +403,9 @@
     "raw_over_visits": 107,
     "outside_machine_over_visits": 29,
     "note": "raw and outside-machine are HTTP requests, not visitors; web_analytics visits are the only visitor count here"
-   }
+   },
+   "our_tooling_requests": 77,
+   "headline": "9272 requests (bots and our own tools included) | 77 of them are our own tooling, not traffic | human_strict estimate 1883 requests from people (an ESTIMATE, not a person count) | Web Analytics visits 87 (the only visitor count here)"
   },
   "yallarussi.com": {
    "raw": {
@@ -413,7 +414,6 @@
     "requests": 145846,
     "bytes": 2787222760
    },
-   "ours": 34861,
    "human": 39592,
    "human_strict": 1148,
    "machine": {
@@ -451,8 +451,6 @@
     "note": "union estimate: the larger of (share of requests coming from IPs over the threshold) and (requests from a single dominant browser user agent); not an exact set",
     "requests_of_raw": 141616
    },
-   "uniques_after_machine": 799,
-   "unique_ips_after_machine": 799,
    "not_human": {
     "tooling": 49332,
     "bots_and_crawlers": 50670
@@ -460,7 +458,6 @@
    "counted_requests": 174455,
    "egypt_requests": 313,
    "egypt_breakdown": {
-    "ours": 0,
     "tooling": 0,
     "bots": 83,
     "human": 230,
@@ -480,7 +477,8 @@
      "note": "union estimate: the larger of (share of requests coming from IPs over the threshold) and (requests from a single dominant browser user agent); not an exact set",
      "requests_of_raw": 221
     },
-    "distinct_ips_seen": 6
+    "distinct_ips_seen": 6,
+    "our_tooling_requests": 0
    },
    "referrers": {
     "available": false,
@@ -598,7 +596,16 @@
     "raw_over_visits": 2559,
     "outside_machine_over_visits": 74,
     "note": "raw and outside-machine are HTTP requests, not visitors; web_analytics visits are the only visitor count here"
-   }
+   },
+   "our_tooling_requests": 34861,
+   "headline": "145846 requests (bots and our own tools included) | 34861 of them are our own tooling, not traffic | human_strict estimate 1148 requests from people (an ESTIMATE, not a person count) | Web Analytics visits 57 (the only visitor count here)"
   }
- }
+ },
+ "read_first": [
+  "No number in this file is a visitor count except web_analytics.visits, and that one comes from Cloudflare Web Analytics (a JavaScript beacon), not from this script.",
+  "human_strict is an ESTIMATE of requests from people. It is not a count of people, and it is the only traffic number here worth quoting.",
+  "our_tooling_requests is us: never read it, or add it to anything, as traffic."
+ ],
+ "corrected_on": "2026-12-22",
+ "correction": "uniques_after_machine and unique_ips_after_machine were removed: they subtracted an IP count from another IP count and left the heavy IPs requests in place. ours was renamed our_tooling_requests so it can never be read as traffic."
 }
