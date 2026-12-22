@@ -1,0 +1,178 @@
+{
+ "date": "2026-12-21",
+ "window": "2026-12-15..2026-12-21",
+ "question": "How many IPs look like a person rather than our tooling, a crawler, or a rotating proxy fleet?",
+ "method": "Cloudflare httpRequestsAdaptiveGroups, HTML responses only, per IP x minute x path. Filters in order: drop our tooling (IP 86.226.135.5 and our user agents); drop automation user agents (HeadlessChrome, Puppeteer defaults Nexus 5X and iPhone OS 13_2_3, curl, python, Dalvik, Firebase, generic clients); keep only real browser user agents; drop cloud and proxy ranges; require >=2 distinct minutes and >=2 distinct paths; require a human pace (<=3 paths per minute, <=60 pageviews in the week). These are IPs, not people.",
+ "limits": "Days 2026-12-19/20/21 on yallarussi and 2026-12-20/21 on emtehanaty hit the 10000-row cap of the analytics query, so their low-activity tail is cut. The result is a floor, not a ceiling. The tail is IPs with one pageview, which already fail the two-path rule.",
+ "sites": {
+  "emtehanaty.com": {
+   "ips_two_minutes_two_paths": 190,
+   "after_tooling_and_bot_ua": 60,
+   "browser_ua": 57,
+   "after_cloud_ranges": 9,
+   "passed": 5,
+   "days_truncated": [
+    "2026-12-20:limit-hit",
+    "2026-12-21:limit-hit"
+   ],
+   "passed_detail": [
+    {
+     "ip": "197.35.244.12",
+     "country": "EG",
+     "minutes": 4,
+     "paths": 6,
+     "pageviews": 11,
+     "ua": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36"
+    },
+    {
+     "ip": "32.196.142.1",
+     "country": "US",
+     "minutes": 2,
+     "paths": 3,
+     "pageviews": 5,
+     "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.3 Mobile/15E1"
+    },
+    {
+     "ip": "41.34.36.207",
+     "country": "EG",
+     "minutes": 2,
+     "paths": 2,
+     "pageviews": 4,
+     "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E1"
+    },
+    {
+     "ip": "184.32.189.229",
+     "country": "US",
+     "minutes": 2,
+     "paths": 3,
+     "pageviews": 3,
+     "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+    },
+    {
+     "ip": "156.210.40.219",
+     "country": "EG",
+     "minutes": 2,
+     "paths": 2,
+     "pageviews": 2,
+     "ua": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Mobile Safari/537.36"
+    }
+   ]
+  },
+  "mintkash.com": {
+   "ips_two_minutes_two_paths": 143,
+   "after_tooling_and_bot_ua": 50,
+   "browser_ua": 47,
+   "after_cloud_ranges": 3,
+   "passed": 3,
+   "days_truncated": [],
+   "passed_detail": [
+    {
+     "ip": "156.197.10.178",
+     "country": "EG",
+     "minutes": 9,
+     "paths": 10,
+     "pageviews": 26,
+     "ua": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36"
+    },
+    {
+     "ip": "184.32.189.229",
+     "country": "US",
+     "minutes": 8,
+     "paths": 4,
+     "pageviews": 18,
+     "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+    },
+    {
+     "ip": "197.35.196.252",
+     "country": "EG",
+     "minutes": 2,
+     "paths": 5,
+     "pageviews": 6,
+     "ua": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36"
+    }
+   ]
+  },
+  "yallarussi.com": {
+   "ips_two_minutes_two_paths": 196,
+   "after_tooling_and_bot_ua": 21,
+   "browser_ua": 17,
+   "after_cloud_ranges": 2,
+   "passed": 2,
+   "days_truncated": [
+    "2026-12-19:limit-hit",
+    "2026-12-20:limit-hit",
+    "2026-12-21:limit-hit"
+   ],
+   "passed_detail": [
+    {
+     "ip": "82.129.254.51",
+     "country": "EG",
+     "minutes": 3,
+     "paths": 9,
+     "pageviews": 12,
+     "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+    },
+    {
+     "ip": "197.35.244.12",
+     "country": "EG",
+     "minutes": 2,
+     "paths": 2,
+     "pageviews": 3,
+     "ua": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36 | Mozill"
+    }
+   ]
+  }
+ },
+ "union": {
+  "distinct_ips": 8,
+  "ips": {
+   "156.197.10.178": [
+    "mintkash.com"
+   ],
+   "156.210.40.219": [
+    "emtehanaty.com"
+   ],
+   "184.32.189.229": [
+    "emtehanaty.com",
+    "mintkash.com"
+   ],
+   "197.35.196.252": [
+    "mintkash.com"
+   ],
+   "197.35.244.12": [
+    "emtehanaty.com",
+    "yallarussi.com"
+   ],
+   "32.196.142.1": [
+    "emtehanaty.com"
+   ],
+   "41.34.36.207": [
+    "emtehanaty.com"
+   ],
+   "82.129.254.51": [
+    "yallarussi.com"
+   ]
+  }
+ },
+ "reading": {
+  "raw_filter_union": 8,
+  "looks_like_a_person_in_egypt": [
+   "197.35.244.12",
+   "156.197.10.178",
+   "197.35.196.252",
+   "156.210.40.219",
+   "41.34.36.207"
+  ],
+  "excluded_on_reading": {
+   "82.129.254.51": "Egyptian IP but carries exactly our cloud browser user agent (Chrome/158 Linux desktop); treated as a second egress IP of our own browser",
+   "32.196.142.1": "US AT&T, iPhone UA; a US network on an Egyptian exam site, so treated as VPN or proxy until proven otherwise",
+   "184.32.189.229": "US AT&T, Mac UA; same reason"
+  },
+  "confirmed_human_sessions": {
+   "41.34.36.207": "iPhone iOS 17.0. 2026-12-20 13:35 UTC /g/g2s/, then 15:56 and 15:58 UTC /g/g3s/biology/ - one student, two visits 2.5 hours apart",
+   "156.197.10.178": "2026-12-21 11:07-11:43 UTC: /app, /daily, /notifications, /, /api/signup, /api/verify x3, /signup, /faq/, /discover - a completed signup journey, 20 pages, 165 requests",
+   "197.35.244.12": "2026-12-19 21:53 /, /about/, /dates/, /g/g5p/, then 22:11 /contact/ and /about/ - normal reading"
+  },
+  "answer": "On yallarussi alone: zero confirmed people. The only Egyptian IP there (197.35.244.12) is the phone that also used emtehanaty and mintkash. Confirmed real users exist on emtehanaty (one student) and mintkash (one signup)."
+ }
+}
