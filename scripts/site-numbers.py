@@ -184,6 +184,25 @@ def ip_histogram(ips, uniques):
     return b
 
 
+def web_analytics(site):
+    """Web Analytics (RUM) visits: the only count here that is a visitor, not a request.
+
+    A crawler that runs no JavaScript never appears in this number. The split (browser, OS,
+    device, referrer host) tells us how much of it is our own headless tooling.
+    """
+    wa = site.get('web_analytics') or {}
+    if wa.get('visits') is None:
+        return {'available': False,
+                'reason': 'no Web Analytics (RUM) rows for this day' if not wa.get('error') else wa.get('error')}
+    return {'available': True,
+            'visits': wa.get('visits'),
+            'pageviews': wa.get('pageviews'),
+            'site_tag': wa.get('site_tag'),
+            'source': 'Cloudflare Web Analytics (RUM, JavaScript beacon, bots excluded)',
+            'note': 'only browsers that executed the beacon count here; a crawler that runs no JS never appears',
+            'split': site.get('web_analytics_split') or {}}
+
+
 def summarise(site):
     totals = (site.get('totals') or [{}])[0] or {}
     s = totals.get('sum') or {}
@@ -247,6 +266,7 @@ def summarise(site):
         'ip_request_histogram': ip_histogram(site.get('ips') or [], u.get('uniques')),
         'top_pages': top_pages,
         'top_our_agents': [{'agent': x['v'][:60], 'requests': x['n']} for x in top_ours],
+        'web_analytics': web_analytics(site),
     }
 
 
