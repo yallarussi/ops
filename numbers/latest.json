@@ -1,20 +1,29 @@
 {
  "date": "2026-12-21",
- "generated_at": "2026-12-22T06:37:10+02:00",
+ "generated_at": "2026-12-22T11:51:00+02:00",
+ "read_first": [
+  "No number in this file is a visitor count except web_analytics.visits, and that one comes from Cloudflare Web Analytics (a JavaScript beacon), not from this script.",
+  "human_strict is an ESTIMATE of requests from people. It is not a count of people, and it is the only traffic number here worth quoting.",
+  "our_tooling_requests is us: never read it, or add it to anything, as traffic."
+ ],
  "units": {
-  "raw.requests": "HTTP requests (any file: html, css, js, json, pdf)",
-  "raw.uniques": "Cloudflare's unique visitors for the day (approximate, includes bots)",
-  "ours": "requests whose user agent is one of our own tools",
-  "human": "requests that are not ours, not an HTTP client, not a known bot - an estimate, not a person count",
-  "human_strict": "human minus the machine block: the number to quote",
+  "raw.requests": "HTTP requests (any file: html, css, js, json, pdf). Bots and our tools included.",
+  "raw.pageviews": "HTML page views as counted by Cloudflare (requests, not people)",
+  "raw.uniques": "unique IP addresses for the day, bots included. An IP count, NOT visitors.",
+  "our_tooling_requests": "requests whose user agent is one of our own tools. Us, not an audience.",
+  "human": "requests that are not ours, not an HTTP client, not a known bot. An estimate, not a person count.",
+  "human_strict": "human minus the machine block. The number to quote, and still an ESTIMATE of requests, not people.",
   "machine": "requests from IPs over 200/day, or from one browser user agent carrying more than half the day (union estimate)",
-  "uniques_after_machine": "Cloudflare's uniques minus the number of IPs over the threshold - an approximation",
-  "egypt_requests": "HTTP requests from Egypt",
-  "egypt_breakdown.human": "Egypt requests that look like a person; still a request count, not people",
-  "referrers": "requests by the referring site"
+  "not_human.tooling": "requests from generic HTTP clients: scanners and our own scripts",
+  "not_human.bots_and_crawlers": "requests from named crawlers and scanners. Search crawlers are wanted and must not be blocked.",
+  "egypt_requests": "HTTP requests from Egypt. A request count.",
+  "egypt_breakdown.human_strict": "Egypt requests that survive the same filter. An estimate, not people.",
+  "ip_request_histogram": "how many IPs made how many requests. The shape of the traffic, not a head count.",
+  "referrers": "requests by the referring site",
+  "web_analytics.visits": "the only visitor count in this file: Cloudflare Web Analytics, JavaScript beacon, bots that run no JavaScript never appear"
  },
+ "caveat": "raw counts include our own tools and crawlers, so they are never an audience. human and human_strict are estimates built from user agent and IP behaviour, and they are request counts, not people. Quote human_strict for traffic, and quote web_analytics.visits for visitors; nothing else in this file is a visitor number. Search crawlers (Ahrefs, GPTBot, Bing, Yandex) count as not-human but must not be blocked. No figure here is produced by subtracting an IP count from another count: that subtraction was removed on 2026-12-22 because it left the heavy IPs requests in place.",
  "source": "Cloudflare dashboard session (read-only GraphQL)",
- "caveat": "raw counts include our own tools and crawlers. human = requests that are not ours, not an HTTP client, and not a known bot; human_strict = human minus the machine block (IPs over 200 requests/day, or one dominant browser user agent). Quote human_strict and uniques_after_machine, never bare human. uniques is unique IPs, not people. Search crawlers (Ahrefs, GPTBot, Bing, Yandex) count as not-human but must not be blocked.",
  "sites": {
   "emtehanaty.com": {
    "raw": {
@@ -23,7 +32,7 @@
     "requests": 29175,
     "bytes": 709053518
    },
-   "ours": 4741,
+   "our_tooling_requests": 4741,
    "human": 4809,
    "human_strict": 101,
    "machine": {
@@ -61,8 +70,6 @@
     "note": "union estimate: the larger of (share of requests coming from IPs over the threshold) and (requests from a single dominant browser user agent); not an exact set",
     "requests_of_raw": 28562
    },
-   "uniques_after_machine": 625,
-   "unique_ips_after_machine": 625,
    "not_human": {
     "tooling": 13098,
     "bots_and_crawlers": 6463
@@ -70,7 +77,7 @@
    "counted_requests": 29111,
    "egypt_requests": 179,
    "egypt_breakdown": {
-    "ours": 0,
+    "our_tooling_requests": 0,
     "tooling": 0,
     "bots": 0,
     "human": 179,
@@ -225,6 +232,7 @@
     "multiple_needed": 330.0,
     "note": "visits are not requests; this compares the goal with the strictest daily request count we trust, so the multiple is a floor, not a forecast"
    },
+   "headline": "29175 requests (bots and our own tools included) | 4741 of them are our own tooling, not traffic | human_strict estimate 101 requests from people (an ESTIMATE, not a person count) | Web Analytics visits 66 (the only visitor count here)",
    "new_countries": [
     "EC",
     "EE"
@@ -237,7 +245,7 @@
     "requests": 9272,
     "bytes": 119652734
    },
-   "ours": 161,
+   "our_tooling_requests": 161,
    "human": 7071,
    "human_strict": 1103,
    "machine": {
@@ -275,8 +283,6 @@
     "note": "union estimate: the larger of (share of requests coming from IPs over the threshold) and (requests from a single dominant browser user agent); not an exact set",
     "requests_of_raw": 7826
    },
-   "uniques_after_machine": 381,
-   "unique_ips_after_machine": 381,
    "not_human": {
     "tooling": 1465,
     "bots_and_crawlers": 1680
@@ -284,7 +290,7 @@
    "counted_requests": 10377,
    "egypt_requests": 180,
    "egypt_breakdown": {
-    "ours": 0,
+    "our_tooling_requests": 0,
     "tooling": 0,
     "bots": 63,
     "human": 117,
@@ -391,6 +397,7 @@
     "multiple_needed": 30.2,
     "note": "visits are not requests; this compares the goal with the strictest daily request count we trust, so the multiple is a floor, not a forecast"
    },
+   "headline": "9272 requests (bots and our own tools included) | 161 of them are our own tooling, not traffic | human_strict estimate 1103 requests from people (an ESTIMATE, not a person count) | Web Analytics visits: none recorded for this day",
    "new_countries": [
     "CZ"
    ]
@@ -402,7 +409,7 @@
     "requests": 58680,
     "bytes": 1245336745
    },
-   "ours": 27329,
+   "our_tooling_requests": 27329,
    "human": 14677,
    "human_strict": 0,
    "machine": {
@@ -440,8 +447,6 @@
     "note": "union estimate: the larger of (share of requests coming from IPs over the threshold) and (requests from a single dominant browser user agent); not an exact set",
     "requests_of_raw": 58680
    },
-   "uniques_after_machine": 702,
-   "unique_ips_after_machine": 702,
    "not_human": {
     "tooling": 9667,
     "bots_and_crawlers": 11388
@@ -449,7 +454,7 @@
    "counted_requests": 63061,
    "egypt_requests": 257,
    "egypt_breakdown": {
-    "ours": 0,
+    "our_tooling_requests": 0,
     "tooling": 0,
     "bots": 72,
     "human": 185,
@@ -644,6 +649,7 @@
     "multiple_needed": null,
     "note": "visits are not requests; this compares the goal with the strictest daily request count we trust, so the multiple is a floor, not a forecast"
    },
+   "headline": "58680 requests (bots and our own tools included) | 27329 of them are our own tooling, not traffic | human_strict estimate 0 requests from people (an ESTIMATE, not a person count) | human_strict is 0 here because every human-classified request came from the heavy-IP block: that is a filter artefact, NOT evidence that nobody visited | Web Analytics visits 28 (the only visitor count here)",
    "new_countries": [
     "AE",
     "AR",
