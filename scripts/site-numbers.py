@@ -13,7 +13,7 @@ Two ways to run it:
 Either way it writes numbers/YYYY-MM-DD.json and numbers/latest.json and prints the JSON.
 No secret is ever stored in this file.
 """
-import json, os, sys, datetime, urllib.request, urllib.error
+import json, os, re, sys, datetime, urllib.request, urllib.error
 
 ACCOUNT_ID = '8c551e84b4d76e31e0f0634dee2ad4a7'
 ZONES = {
@@ -31,6 +31,15 @@ OURS_MARKERS = (
     'emtehanaty-api', 'hreflang gate', 'indexnow', 'audit', 'gate',
     # deploy-lane verification: found on 2026-12-20 as the two biggest "human" IPs on yallarussi
     'deploy-verify', 'site-check', 'mozilla/5.0 verify',
+    # our own checkers, found on 2026-12-22 classified as "human" and inflating human_strict:
+    # yallarussi-sitemap-check (4944 requests), live-tree-check (2022), Mozilla/5.0 (verify) (1657),
+    # MintKashOps (2636), MintKashSmoke (1155), MintKashVerify (395), site-auditor, preflight.
+    'sitemap-check', 'live-tree-check', 'verify', 'canonical audit', 'site-auditor',
+    'mintkashops', 'mintkashsmoke', 'mintkashverify', 'apidomains', 'preflight', 'site-health',
+    'ad-slot', 'returning-ips', 'ip-pages',
+    # the exact user agent of our own cloud browser (Chrome 158 on Linux). Our browser egressed
+    # from 86.226.135.5 and presented this string on all three sites.
+    'x11; linux x86_64) applewebkit/537.36 (khtml, like gecko) chrome/158.0.0.0 safari/537.36',
 )
 # Generic HTTP clients: tooling or scanners, never a person reading the site.
 TOOLING_MARKERS = ('curl', 'wget', 'python-requests', 'python-urllib', 'go-http', 'httpclient',
@@ -45,6 +54,19 @@ BOT_MARKERS = (
 )
 # Machine traffic: one IP or one user agent doing the work of a crowd. A real reader does not
 # send 200 requests a day, and a real audience does not arrive on one user agent string.
+# Cloud, hosting and proxy ranges: traffic from these is not a reader, whatever the user agent says.
+# Ported from scripts/human-ips.js. Not exhaustive by design - the behavioural pass there is the
+# deeper test - but it keeps the big fleets (AWS, GCP, OVH, Hetzner, DigitalOcean, Tencent) out of
+# the "requests from people" figure.
+CLOUD_PREFIXES = ('34.', '35.', '23.', '3.', '13.', '18.', '52.', '54.', '16.', '44.', '45.138.',
+                  '146.103.', '146.59.', '146.70.', '139.99.', '149.56.', '157.245.', '64.70.115.',
+                  '142.250.', '172.217.', '66.249.', '40.77.', '2a01:4f8', '2001:41d0', '2a06:',
+                  '2402:1f00', '203.205.', '8.230.', '32.18', '100.5', '100.58', '106.219.',
+                  '151.241.', '103.4.', '57.131.', '59.14.', '133.242.', '80.47.')
+
+def is_cloud(ip):
+    return any(ip.startswith(p) for p in CLOUD_PREFIXES)
+
 MACHINE_IP_THRESHOLD = 200      # requests from a single IP in a single day
 MACHINE_UA_SHARE = 0.5          # one user agent carrying more than half the day's counted requests
 NOISE_PREFIX = ('/cdn-cgi', '/.well-known', '/assets/', '/_next/')
@@ -75,6 +97,11 @@ def bucket(ua):
         return 'tooling'
     if any(m in low for m in BOT_MARKERS):
         return 'bot'
+    # a Mozilla-ish string with no browser version token is an unidentified client, not a reader.
+    # On 2026-12-22 this was the single biggest unclassified block, so it is named instead of
+    # being counted as people.
+    if not re.search(r'(chrome/\d{2,3}|version/\d+\.\d+|firefox/\d+|edg/\d+|safari/\d+)', low):
+        return 'unknown'
     return 'human'
 
 
@@ -245,7 +272,7 @@ def summarise(site):
     u = totals.get('uniq') or {}
     uas = site.get('user_agents') or []
     counted = sum(x['n'] for x in uas)
-    sums = {'ours': 0, 'tooling': 0, 'bot': 0, 'human': 0}
+    sums = {'ours': 0, 'tooling': 0, 'bot': 0, 'human': 0, 'unknown': 0}
     for x in uas:
         sums[bucket(x['v'])] += x['n']
     egypt = sum(x['n'] for x in (site.get('countries') or []) if x['v'] == 'EG')
@@ -255,7 +282,7 @@ def summarise(site):
 
     # Egypt only: the same four buckets, so the audience number can never hide a bot
     eg_uas = site.get('eg_user_agents') or []
-    eg_sum = {'ours': 0, 'tooling': 0, 'bot': 0, 'human': 0}
+    eg_sum = {'ours': 0, 'tooling': 0, 'bot': 0, 'human': 0, 'unknown': 0}
     for x in eg_uas:
         eg_sum[bucket(x['v'])] += x['n']
     eg_ips = site.get('eg_ips') or []
@@ -275,6 +302,21 @@ def summarise(site):
                            'the referer dimension is not available on this zone plan - '
                            'use Search Console or Cloudflare Web Analytics for referrers'})
     machine = machine_profile(site.get('ips') or [], uas, counted)
+    # human_strict: a DIRECT count when the dump carries IP x user-agent pairs, so it is not a
+    # scaled estimate that can collapse to 0. Falls back to the old scaling only when the pairs
+    # are missing, and says which method produced the number.
+    pairs = site.get('ip_ua') or []
+    heavy_set = {x['ip'] for x in (machine.get('heavy_ips') or [])}
+    if pairs:
+        human_strict = sum(x['n'] for x in pairs
+                           if bucket(x['ua']) == 'human' and x['ip'] not in heavy_set
+                           and not is_cloud(x['ip']))
+        strict_method = ('direct count: requests whose user agent is a real browser, not ours, not a client, '
+                         'not a bot, and whose IP is neither in the heavy block nor in a cloud/proxy range')
+    else:
+        human_strict = max(0, round(sums['human'] * (1 - machine['share_of_counted'])))
+        strict_method = ('estimate: human requests scaled down by the machine share. '
+                         'No IP x user-agent pairs in this dump.')
     machine['requests_of_raw'] = round(machine['share_of_counted'] * (s.get('requests') or 0))
     eg_machine = machine_profile(eg_ips, eg_uas, sum(x['n'] for x in eg_uas))
     eg_machine['requests_of_raw'] = round(eg_machine['share_of_counted'] * egypt)
@@ -283,9 +325,12 @@ def summarise(site):
                 'requests': s.get('requests'), 'bytes': s.get('bytes')},
         'our_tooling_requests': sums['ours'],
         'human': sums['human'],
-        'human_strict': max(0, round(sums['human'] * (1 - machine['share_of_counted']))),
+        'human_strict': human_strict,
+        'human_strict_method': strict_method,
+        'ip_ua_pairs': len(pairs),
         'machine': machine,
         'not_human': {'tooling': sums['tooling'], 'bots_and_crawlers': sums['bot']},
+        'unclassified_requests': sums['unknown'],
         'counted_requests': counted,
         'egypt_requests': egypt,
         'egypt_breakdown': {'our_tooling_requests': eg_sum['ours'], 'tooling': eg_sum['tooling'],
@@ -353,11 +398,14 @@ def main():
 
     for rec in out['sites'].values():
         req = rec['raw']['requests'] or 0
+        direct = str(rec.get('human_strict_method') or '').startswith('direct')
+        hs_label = ('human_strict %d requests from people (a request count, not a person count)'
+                    if direct else
+                    'human_strict estimate %d requests from people (an ESTIMATE, not a person count)')
         rec['headline'] = (
             '%d requests (bots and our own tools included) | %d of them are our own tooling, not traffic | '
-            'human_strict estimate %d requests from people (an ESTIMATE, not a person count)'
-            % (req, rec.get('our_tooling_requests') or 0, rec.get('human_strict') or 0))
-        if (rec.get('human_strict') or 0) == 0 and (rec.get('human') or 0) > 0:
+            % (req, rec.get('our_tooling_requests') or 0)) + (hs_label % (rec.get('human_strict') or 0))
+        if (rec.get('human_strict') or 0) == 0 and (rec.get('human') or 0) > 0 and not direct:
             rec['headline'] += (' | human_strict is 0 here because every human-classified request came from the '
                                 'heavy-IP block: that is a filter artefact, NOT evidence that nobody visited')
         wa = rec.get('web_analytics') or {}
