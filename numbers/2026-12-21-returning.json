@@ -1,0 +1,115 @@
+{
+ "date": "2026-12-21",
+ "window": {
+  "from": "2026-12-15T00:00:00Z",
+  "to": "2026-12-21T23:59:59Z"
+ },
+ "method": "Cloudflare httpRequestsAdaptiveGroups grouped by clientIP and date, 7-day window. returning = an IP seen on 2 or more distinct days. transient = an IP with 5 or fewer requests in the window. Both are IP counts, not people.",
+ "sites": {
+  "emtehanaty.com": {
+   "unique_ips": 3018,
+   "returning_ips": 281,
+   "returning_requests": 39260,
+   "transient_ips_le5": 2728,
+   "transient_requests_le5": 4820,
+   "requests_in_rows": 79924,
+   "top_returning": [
+    {
+     "days": 2,
+     "ip": "184.36.123.26",
+     "requests": 13071
+    },
+    {
+     "days": 2,
+     "ip": "35.85.50.197",
+     "requests": 5824
+    },
+    {
+     "days": 3,
+     "ip": "86.226.135.5",
+     "requests": 3970
+    },
+    {
+     "days": 3,
+     "ip": "74.7.241.23",
+     "requests": 2835
+    },
+    {
+     "days": 2,
+     "ip": "216.73.219.234",
+     "requests": 1771
+    }
+   ]
+  },
+  "mintkash.com": {
+   "unique_ips": 1126,
+   "returning_ips": 63,
+   "returning_requests": 8625,
+   "transient_ips_le5": 890,
+   "transient_requests_le5": 1561,
+   "requests_in_rows": 24110,
+   "top_returning": [
+    {
+     "days": 2,
+     "ip": "2a06:98c0:3600::103",
+     "requests": 4230
+    },
+    {
+     "days": 3,
+     "ip": "86.226.135.5",
+     "requests": 1830
+    },
+    {
+     "days": 3,
+     "ip": "64.70.115.130",
+     "requests": 589
+    },
+    {
+     "days": 3,
+     "ip": "2a06:1700:4:329::a25b:8fe5",
+     "requests": 301
+    },
+    {
+     "days": 2,
+     "ip": "64.70.115.192",
+     "requests": 277
+    }
+   ]
+  },
+  "yallarussi.com": {
+   "unique_ips": 2513,
+   "returning_ips": 426,
+   "returning_requests": 188204,
+   "transient_ips_le5": 1772,
+   "transient_requests_le5": 3352,
+   "requests_in_rows": 323853,
+   "top_returning": [
+    {
+     "days": 2,
+     "ip": "35.85.50.197",
+     "requests": 53736
+    },
+    {
+     "days": 2,
+     "ip": "35.94.97.5",
+     "requests": 46692
+    },
+    {
+     "days": 2,
+     "ip": "64.70.115.192",
+     "requests": 23510
+    },
+    {
+     "days": 2,
+     "ip": "35.90.149.83",
+     "requests": 11858
+    },
+    {
+     "days": 2,
+     "ip": "64.70.115.129",
+     "requests": 9611
+    }
+   ]
+  }
+ }
+}
