@@ -29,6 +29,8 @@ const DIM_EG = (dim, limit) => 'query($z:String!,$s:Time,$u:Time){viewer{zones(f
 
 // Web Analytics (RUM): the only visitor count that is not a request count. A crawler that runs no
 // JavaScript never appears here, which is exactly why it is the number to quote.
+// Note: on this plan the RUM dataset has no userAgent / referer field. It has userAgentBrowser,
+// userAgentOS, deviceType and refererHost - those are what the split uses.
 const ACCOUNT = '8c551e84b4d76e31e0f0634dee2ad4a7';
 const SITE_TAGS = {
   'yallarussi.com': 'aba3574b4bc94c82934bc36409c963b1',
@@ -36,6 +38,7 @@ const SITE_TAGS = {
   'mintkash.com': 'cc17feb7e5a2454683400b998316a971',
 };
 const RUM = 'query($a:String!,$d:Date){viewer{accounts(filter:{accountTag:$a}){rumPageloadEventsAdaptiveGroups(limit:50,filter:{date_geq:$d,date_leq:$d}){count sum{visits} dimensions{siteTag date}}}}}';
+const RUM_DIM = (dim) => 'query($a:String!,$d:Date,$t:String){viewer{accounts(filter:{accountTag:$a}){rumPageloadEventsAdaptiveGroups(limit:100,filter:{date_geq:$d,date_leq:$d,siteTag:$t},orderBy:[count_DESC]){count sum{visits} dimensions{' + dim + '}}}}}';
 
 async function rum(day) {
   const r = await fetch('/api/v4/graphql', {
@@ -52,6 +55,19 @@ async function rum(day) {
   return byTag;
 }
 
+async function rumDim(day, tag, dim) {
+  const r = await fetch('/api/v4/graphql', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({query: RUM_DIM(dim), variables: {a: ACCOUNT, d: day, t: tag}}),
+  });
+  const j = await r.json();
+  if (j.errors) return {error: j.errors.map((e) => e.message).slice(0, 1)};
+  const acc = (((j.data || {}).viewer || {}).accounts || [{}])[0] || {};
+  return (acc.rumPageloadEventsAdaptiveGroups || []).map((g) => ({
+    v: g.dimensions[dim], n: g.count, visits: (g.sum || {}).visits,
+  }));
+}
+
 const out = {day: DAY, sites: {}};
 const rumByTag = await rum(DAY);
 for (const [name, z] of Object.entries(ZONES)) {
@@ -62,7 +78,11 @@ for (const [name, z] of Object.entries(ZONES)) {
   const path = await gql(DIM('clientRequestPath', 60), {z, s: since, u: until});
   const egUa = await gql(DIM_EG('userAgent', 200), {z, s: since, u: until});
   const egIp = await gql(DIM_EG('clientIP', 200), {z, s: since, u: until});
-  const referer = await gql(DIM('referer', 60), {z, s: since, u: until});
+  // 'referer' is not a field on this plan; 'refererHost' is.
+  const referer = await gql(DIM('refererHost', 60), {z, s: since, u: until});
+  const tag = SITE_TAGS[name];
+  const wa = rumByTag.error ? {error: rumByTag.error[0]} : (rumByTag[tag] || {pageviews: null, visits: null});
+  if (!wa.error && wa.visits !== undefined) wa.site_tag = tag;
   out.sites[name] = {
     totals: (t.zone && t.zone.httpRequests1dGroups) || [],
     user_agents: (ua.groups || []).map((g) => ({n: g.count, v: g.dimensions.userAgent})),
@@ -71,10 +91,15 @@ for (const [name, z] of Object.entries(ZONES)) {
     paths: (path.groups || []).map((g) => ({n: g.count, v: g.dimensions.clientRequestPath})),
     eg_user_agents: (egUa.groups || []).map((g) => ({n: g.count, v: g.dimensions.userAgent})),
     eg_ips: (egIp.groups || []).map((g) => ({n: g.count, v: g.dimensions.clientIP})),
-    referers: (referer.groups || []).map((g) => ({n: g.count, v: g.dimensions.referer})),
-    referer_error: referer.error ? (referer.error[0] || 'referer unavailable') : null,
-    web_analytics: (rumByTag.error ? {error: rumByTag.error[0]}
-                    : (rumByTag[SITE_TAGS[name]] || {pageviews: null, visits: null})),
+    referers: (referer.groups || []).map((g) => ({n: g.count, v: g.dimensions.refererHost})),
+    referer_error: referer.error ? (referer.error[0] || 'refererHost unavailable') : null,
+    web_analytics: wa,
+    web_analytics_split: {
+      browser: await rumDim(DAY, tag, 'userAgentBrowser'),
+      os: await rumDim(DAY, tag, 'userAgentOS'),
+      device: await rumDim(DAY, tag, 'deviceType'),
+      referer_host: await rumDim(DAY, tag, 'refererHost'),
+    },
   };
 }
 return out;
