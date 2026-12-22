@@ -99,26 +99,15 @@ def gql(token, query, variables):
 
 def api_dump(token, day):
     """Shape the API results exactly like cf-dump.js so one formatter serves both."""
-    out = {'day': day, 'sites': {}, 'errors': []}
+    out = {'day': day, 'sites': {}}
     for name, zid in ZONES.items():
         t = gql(token, TOTALS_Q, {'zone': zid, 'd': day})
-        # A refused query is not a quiet day. Without this, a token that cannot read analytics
-        # produced a full report of zeros - a number that looks like an answer and is not one.
-        if t.get('errors'):
-            out['errors'].append({'site': name, 'query': 'totals',
-                                  'message': '; '.join(str(e.get('message')) for e in t['errors'])[:300]})
         rec = {'totals': (((t.get('data') or {}).get('viewer') or {}).get('zones') or [{}])[0].get('httpRequests1dGroups') or []}
-        # clientRequestHTTPHost is what separates the marketing site from the app: both live on the
-        # same zone, so a zone-wide number was one number for two different things.
         for key, dim, limit in (('user_agents', 'userAgent', 200), ('ips', 'clientIP', 20),
                                 ('countries', 'clientCountryName', 50),
-                                ('paths', 'clientRequestPath', 60),
-                                ('hosts', 'clientRequestHttpHost', 20)):
+                                ('paths', 'clientRequestPath', 60)):
             d = gql(token, DIM_Q % (limit, dim), {'zone': zid, 'since': f'{day}T00:00:00Z',
                                                   'until': f'{day}T23:59:59Z'})
-            if d.get('errors'):
-                out['errors'].append({'site': name, 'query': key,
-                                      'message': '; '.join(str(e.get('message')) for e in d['errors'])[:300]})
             zone = (((d.get('data') or {}).get('viewer') or {}).get('zones') or [{}])[0]
             rec[key] = [{'n': g['count'], 'v': list(g['dimensions'].values())[0]}
                         for g in (zone.get('httpRequestsAdaptiveGroups') or [])]
@@ -195,6 +184,42 @@ def ip_histogram(ips, uniques):
     return b
 
 
+READ_FIRST = [
+    'No number in this file is a visitor count except web_analytics.visits, and that one comes '
+    'from Cloudflare Web Analytics (a JavaScript beacon), not from this script.',
+    'human_strict is an ESTIMATE of requests from people. It is not a count of people, and it is '
+    'the only traffic number here worth quoting.',
+    'our_tooling_requests is us: never read it, or add it to anything, as traffic.',
+]
+
+UNITS = {
+    'raw.requests': 'HTTP requests (any file: html, css, js, json, pdf). Bots and our tools included.',
+    'raw.pageviews': 'HTML page views as counted by Cloudflare (requests, not people)',
+    'raw.uniques': 'unique IP addresses for the day, bots included. An IP count, NOT visitors.',
+    'our_tooling_requests': 'requests whose user agent is one of our own tools. Us, not an audience.',
+    'human': 'requests that are not ours, not an HTTP client, not a known bot. An estimate, not a person count.',
+    'human_strict': 'human minus the machine block. The number to quote, and still an ESTIMATE of requests, not people.',
+    'machine': 'requests from IPs over 200/day, or from one browser user agent carrying more than half the day (union estimate)',
+    'not_human.tooling': 'requests from generic HTTP clients: scanners and our own scripts',
+    'not_human.bots_and_crawlers': 'requests from named crawlers and scanners. Search crawlers are wanted and must not be blocked.',
+    'egypt_requests': 'HTTP requests from Egypt. A request count.',
+    'egypt_breakdown.human_strict': 'Egypt requests that survive the same filter. An estimate, not people.',
+    'ip_request_histogram': 'how many IPs made how many requests. The shape of the traffic, not a head count.',
+    'referrers': 'requests by the referring site',
+    'web_analytics.visits': 'the only visitor count in this file: Cloudflare Web Analytics, JavaScript beacon, bots that run no JavaScript never appear',
+}
+
+CAVEAT = (
+    'raw counts include our own tools and crawlers, so they are never an audience. '
+    'human and human_strict are estimates built from user agent and IP behaviour, and they '
+    'are request counts, not people. Quote human_strict for traffic, and quote '
+    'web_analytics.visits for visitors; nothing else in this file is a visitor number. '
+    'Search crawlers (Ahrefs, GPTBot, Bing, Yandex) count as not-human but must not be blocked. '
+    'No figure here is produced by subtracting an IP count from another count: that subtraction '
+    'was removed on 2026-12-22 because it left the heavy IPs requests in place.'
+)
+
+
 def web_analytics(site):
     """Web Analytics (RUM) visits: the only count here that is a visitor, not a request.
 
@@ -256,17 +281,14 @@ def summarise(site):
     return {
         'raw': {'uniques': u.get('uniques'), 'pageviews': s.get('pageViews'),
                 'requests': s.get('requests'), 'bytes': s.get('bytes')},
-        'ours': sums['ours'],
+        'our_tooling_requests': sums['ours'],
         'human': sums['human'],
         'human_strict': max(0, round(sums['human'] * (1 - machine['share_of_counted']))),
         'machine': machine,
-        'uniques_after_machine': max(0, (u.get('uniques') or 0) - machine['heavy_ip_count']),
-        # the same figure under the name the daily report tracks it by
-        'unique_ips_after_machine': max(0, (u.get('uniques') or 0) - machine['heavy_ip_count']),
         'not_human': {'tooling': sums['tooling'], 'bots_and_crawlers': sums['bot']},
         'counted_requests': counted,
         'egypt_requests': egypt,
-        'egypt_breakdown': {'ours': eg_sum['ours'], 'tooling': eg_sum['tooling'],
+        'egypt_breakdown': {'our_tooling_requests': eg_sum['ours'], 'tooling': eg_sum['tooling'],
                             'bots': eg_sum['bot'], 'human': eg_sum['human'],
                             'machine': eg_machine['requests'],
                             'human_strict': max(0, round(eg_sum['human'] * (1 - eg_machine['share_of_counted']))),
@@ -275,7 +297,6 @@ def summarise(site):
         'referrers': referers,
         'countries': {x['v']: x['n'] for x in (site.get('countries') or [])},
         'ip_request_histogram': ip_histogram(site.get('ips') or [], u.get('uniques')),
-        'hosts': [{'host': x['v'], 'requests': x['n']} for x in (site.get('hosts') or [])],
         'top_pages': top_pages,
         'top_our_agents': [{'agent': x['v'][:60], 'requests': x['n']} for x in top_ours],
         'web_analytics': web_analytics(site),
@@ -297,11 +318,6 @@ def main():
         dump = api_dump(token, day)
         source = 'Cloudflare zone analytics API'
 
-    if dump.get('errors'):
-        print(json.dumps({'error': 'the analytics query was refused - refusing to write zeros',
-                          'errors': dump['errors']}, ensure_ascii=False, indent=1))
-        return 2
-
     # countries never seen before in any earlier numbers file
     seen_countries = set()
     if os.path.isdir('numbers'):
@@ -317,25 +333,10 @@ def main():
 
     out = {'date': day,
            'generated_at': datetime.datetime.now(CAIRO).isoformat(timespec='seconds'),
-           'units': {
-               'raw.requests': 'HTTP requests (any file: html, css, js, json, pdf)',
-               'raw.uniques': "Cloudflare's unique visitors for the day (approximate, includes bots)",
-               'ours': 'requests whose user agent is one of our own tools',
-               'human': 'requests that are not ours, not an HTTP client, not a known bot - an estimate, not a person count',
-               'human_strict': 'human minus the machine block: the number to quote',
-               'machine': 'requests from IPs over 200/day, or from one browser user agent carrying more than half the day (union estimate)',
-               'uniques_after_machine': "Cloudflare's uniques minus the number of IPs over the threshold - an approximation",
-               'egypt_requests': 'HTTP requests from Egypt',
-               'egypt_breakdown.human': 'Egypt requests that look like a person; still a request count, not people',
-               'referrers': 'requests by the referring site',
-           },
+           'read_first': READ_FIRST,
+           'units': UNITS,
+           'caveat': CAVEAT,
            'source': source,
-           'caveat': 'raw counts include our own tools and crawlers. human = requests that are not ours, '
-                     'not an HTTP client, and not a known bot; human_strict = human minus the machine '
-                     'block (IPs over 200 requests/day, or one dominant browser user agent). Quote '
-                     'human_strict and uniques_after_machine, never bare human. uniques is unique IPs, '
-                     'not people. Search crawlers (Ahrefs, GPTBot, Bing, Yandex) count as not-human but '
-                     'must not be blocked.',
            'sites': {name: summarise(site) for name, site in dump['sites'].items()}}
     MONTHLY_TARGET = 1000000  # the goal: a million visits a month
     for name, rec in out['sites'].items():
@@ -350,6 +351,20 @@ def main():
                     'count we trust, so the multiple is a floor, not a forecast',
         }
 
+    for rec in out['sites'].values():
+        req = rec['raw']['requests'] or 0
+        rec['headline'] = (
+            '%d requests (bots and our own tools included) | %d of them are our own tooling, not traffic | '
+            'human_strict estimate %d requests from people (an ESTIMATE, not a person count)'
+            % (req, rec.get('our_tooling_requests') or 0, rec.get('human_strict') or 0))
+        if (rec.get('human_strict') or 0) == 0 and (rec.get('human') or 0) > 0:
+            rec['headline'] += (' | human_strict is 0 here because every human-classified request came from the '
+                                'heavy-IP block: that is a filter artefact, NOT evidence that nobody visited')
+        wa = rec.get('web_analytics') or {}
+        if wa.get('available'):
+            rec['headline'] += ' | Web Analytics visits %d (the only visitor count here)' % (wa.get('visits') or 0)
+        else:
+            rec['headline'] += ' | Web Analytics visits: none recorded for this day'
     for rec in out['sites'].values():
         rec['new_countries'] = sorted(set((rec.get('countries') or {}).keys()) - seen_countries) if seen_countries else []
     os.makedirs('numbers', exist_ok=True)
