@@ -17,6 +17,7 @@ Exit code 0 only when every page passes. No secrets, no writes, stdlib only.
 Usage: python3 scripts/beacon-check.py [--json]
 """
 import json
+import re
 import sys
 import urllib.request
 
@@ -34,6 +35,11 @@ SITES = {
         'pages': ['/', '/app/'],
     },
 }
+# Not blocking yet: the app host is served by a different deploy and had no beacon on 2026-12-22.
+# It is reported so the gap stays visible, but it does not fail the build until the app deploy owns it.
+WARN = {
+    'app.mintkash.com': {'token': 'cc17feb7e5a2454683400b998316a971', 'pages': ['/', '/signup']},
+}
 UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
 
 
@@ -44,23 +50,20 @@ def fetch(url):
 
 
 def beacon_token(html):
-    """The token inside data-cf-beacon, or None when the tag is missing."""
-    i = html.find('data-cf-beacon')
-    if i < 0:
+    """The Web Analytics token the page will load, or None when the beacon is missing.
+
+    Two shapes are in use on these sites, and both are fine:
+      1. a plain tag:  <script defer src=".../beacon.min.js" data-cf-beacon='{"token": "..."}'>
+      2. a loader:     s.src = '.../beacon.min.js'; s.setAttribute('data-cf-beacon', '{"token": "..."}')
+    So the test is: the beacon script is referenced AND a 32-hex token is present with it.
+    """
+    if 'static.cloudflareinsights.com/beacon.min.js' not in html:
         return None
-    # the attribute value may be single or double quoted
-    j = i + len('data-cf-beacon')
-    while j < len(html) and html[j] in ' =':
-        j += 1
-    if j >= len(html) or html[j] not in '\'"':
-        return None
-    q = html[j]
-    k = html.find(q, j + 1)
-    raw = html[j + 1:k]
-    try:
-        return json.loads(raw).get('token')
-    except Exception:
-        return None
+    m = re.search(r'"token"\s*:\s*"([0-9a-fA-F]{32})"', html)
+    if m:
+        return m.group(1).lower()
+    m = re.search(r'token\s*[:=]\s*["\']([0-9a-fA-F]{32})["\']', html)
+    return m.group(1).lower() if m else None
 
 
 def check(site, conf):
@@ -89,13 +92,15 @@ def check(site, conf):
 
 def main():
     as_json = '--json' in sys.argv[1:]
-    out = {'sites': {}, 'failed': []}
+    out = {'sites': {}, 'warn': {}, 'failed': []}
     for site, conf in SITES.items():
         rows = check(site, conf)
         out['sites'][site] = rows
         for r in rows:
             if not r['ok']:
                 out['failed'].append(r)
+    for site, conf in WARN.items():
+        out['warn'][site] = check(site, conf)
     if as_json:
         print(json.dumps(out, indent=1))
     else:
@@ -103,7 +108,12 @@ def main():
             for r in rows:
                 print(('PASS ' if r['ok'] else 'FAIL ') + r['url'] +
                       ('' if r['ok'] else '  <- ' + r.get('why', '')))
-        print('\n%d page(s) failed' % len(out['failed']))
+        for site, rows in out['warn'].items():
+            for r in rows:
+                print(('WARN-OK ' if r['ok'] else 'WARN ') + r['url'] +
+                      ('' if r['ok'] else '  <- ' + r.get('why', '')))
+        print('\n%d page(s) failed, %d warning(s)' % (len(out['failed']),
+              sum(1 for rows in out['warn'].values() for r in rows if not r['ok'])))
     return 1 if out['failed'] else 0
 
 
