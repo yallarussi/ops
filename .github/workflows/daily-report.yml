@@ -1,0 +1,46 @@
+name: daily numbers report
+
+# Renders numbers/latest.json into a plain report with the unit on every number, so the day's
+# figures exist without anyone remembering to run a script. It does not collect the numbers -
+# scripts/cf-dump.js + scripts/site-numbers.py do that from a signed-in Cloudflare session - it
+# refuses to print a stale file as if it were today's.
+
+on:
+  schedule:
+    - cron: '0 4 * * *'   # 04:00 UTC = 06:00 Cairo
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the numbers file is fresh
+        run: |
+          python3 - <<'PY'
+          import datetime, json, sys
+          d = json.load(open('numbers/latest.json', encoding='utf-8'))
+          day = datetime.date.fromisoformat(d['date'])
+          age = (datetime.date.today() - day).days
+          print('latest numbers file: %s (%d day(s) old)' % (d['date'], age))
+          if age > 2:
+              print('::error::numbers/latest.json is %d days old. The daily dump did not run; '
+                    'this report would be stale.' % age)
+              sys.exit(1)
+          PY
+
+      - name: Print the report
+        run: |
+          {
+            echo '## Daily numbers'
+            echo
+            python3 scripts/site-report.py latest
+          } >> "$GITHUB_STEP_SUMMARY"
+          python3 scripts/site-report.py latest
+
+      - name: Beacon check
+        run: python3 scripts/beacon-check.py
