@@ -34,12 +34,14 @@ SITES = {
         'token': 'cc17feb7e5a2454683400b998316a971',
         'pages': ['/', '/app/'],
     },
+    # the app host got its beacon on 2026-12-22, so it is enforced from now on
+    'app.mintkash.com': {
+        'token': 'cc17feb7e5a2454683400b998316a971',
+        'pages': ['/', '/signup'],
+    },
 }
-# Not blocking yet: the app host is served by a different deploy and had no beacon on 2026-12-22.
-# It is reported so the gap stays visible, but it does not fail the build until the app deploy owns it.
-WARN = {
-    'app.mintkash.com': {'token': 'cc17feb7e5a2454683400b998316a971', 'pages': ['/', '/signup']},
-}
+# Warn-only sites: a gap that should stay visible without blocking an unrelated deploy.
+WARN = {}
 UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
 
 
