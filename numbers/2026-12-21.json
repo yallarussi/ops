@@ -1,6 +1,6 @@
 {
  "date": "2026-12-21",
- "generated_at": "2026-12-22T11:51:00+02:00",
+ "generated_at": "2026-12-22T20:40:37+02:00",
  "read_first": [
   "No number in this file is a visitor count except web_analytics.visits, and that one comes from Cloudflare Web Analytics (a JavaScript beacon), not from this script.",
   "human_strict is an ESTIMATE of requests from people. It is not a count of people, and it is the only traffic number here worth quoting.",
@@ -32,9 +32,11 @@
     "requests": 29175,
     "bytes": 709053518
    },
-   "our_tooling_requests": 4741,
-   "human": 4809,
-   "human_strict": 101,
+   "our_tooling_requests": 7304,
+   "human": 1465,
+   "human_strict": 553,
+   "human_strict_method": "direct count: requests whose user agent is a real browser, not ours, not a client, not a bot, and whose IP is neither in the heavy block nor in a cloud/proxy range",
+   "ip_ua_pairs": 824,
    "machine": {
     "requests": 28514,
     "share_of_counted": 0.979,
@@ -74,28 +76,29 @@
     "tooling": 13098,
     "bots_and_crawlers": 6463
    },
+   "unclassified_requests": 781,
    "counted_requests": 29111,
    "egypt_requests": 179,
    "egypt_breakdown": {
-    "our_tooling_requests": 0,
+    "our_tooling_requests": 114,
     "tooling": 0,
     "bots": 0,
-    "human": 179,
-    "machine": 114,
+    "human": 65,
+    "machine": 0,
     "human_strict": 65,
     "machine_detail": {
-     "requests": 114,
-     "share_of_counted": 0.637,
+     "requests": 0,
+     "share_of_counted": 0.0,
      "ip_threshold": 200,
      "ua_share_threshold": 0.5,
      "heavy_ips": [],
      "heavy_ip_count": 0,
      "heavy_ip_requests": 0,
      "heavy_ip_share_of_ip_total": 0.0,
-     "dominant_ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Sa",
-     "dominant_ua_requests": 114,
+     "dominant_ua": null,
+     "dominant_ua_requests": 0,
      "note": "union estimate: the larger of (share of requests coming from IPs over the threshold) and (requests from a single dominant browser user agent); not an exact set",
-     "requests_of_raw": 114
+     "requests_of_raw": 0
     },
     "distinct_ips_seen": 15
    },
@@ -165,16 +168,20 @@
      "requests": 4185
     },
     {
+     "agent": "verify/1.0",
+     "requests": 1457
+    },
+    {
+     "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, l",
+     "requests": 686
+    },
+    {
+     "agent": "live-tree-check/1.0",
+     "requests": 420
+    },
+    {
      "agent": "site-auditor/1.0 (+https://github.com)",
      "requests": 302
-    },
-    {
-     "agent": "InstinctBot/1.0 (+https://yallarussi.com/bot) preflight",
-     "requests": 230
-    },
-    {
-     "agent": "InstinctBot/1.0 (+https://yallarussi.com/bot)",
-     "requests": 24
     }
    ],
    "web_analytics": {
@@ -228,11 +235,11 @@
    "gap_to_monthly_target": {
     "target_visits_per_month": 1000000,
     "per_day_needed": 33333,
-    "human_strict_per_day": 101,
-    "multiple_needed": 330.0,
+    "human_strict_per_day": 553,
+    "multiple_needed": 60.3,
     "note": "visits are not requests; this compares the goal with the strictest daily request count we trust, so the multiple is a floor, not a forecast"
    },
-   "headline": "29175 requests (bots and our own tools included) | 4741 of them are our own tooling, not traffic | human_strict estimate 101 requests from people (an ESTIMATE, not a person count) | Web Analytics visits 66 (the only visitor count here)",
+   "headline": "29175 requests (bots and our own tools included) | 7304 of them are our own tooling, not traffic | human_strict 553 requests from people (a request count, not a person count) | Web Analytics visits 66 (the only visitor count here)",
    "new_countries": [
     "EC",
     "EE"
@@ -245,9 +252,11 @@
     "requests": 9272,
     "bytes": 119652734
    },
-   "our_tooling_requests": 161,
-   "human": 7071,
-   "human_strict": 1103,
+   "our_tooling_requests": 4840,
+   "human": 2356,
+   "human_strict": 957,
+   "human_strict_method": "direct count: requests whose user agent is a real browser, not ours, not a client, not a bot, and whose IP is neither in the heavy block nor in a cloud/proxy range",
+   "ip_ua_pairs": 543,
    "machine": {
     "requests": 8760,
     "share_of_counted": 0.844,
@@ -287,15 +296,16 @@
     "tooling": 1465,
     "bots_and_crawlers": 1680
    },
+   "unclassified_requests": 36,
    "counted_requests": 10377,
    "egypt_requests": 180,
    "egypt_breakdown": {
-    "our_tooling_requests": 0,
+    "our_tooling_requests": 14,
     "tooling": 0,
     "bots": 63,
-    "human": 117,
+    "human": 103,
     "machine": 103,
-    "human_strict": 50,
+    "human_strict": 44,
     "machine_detail": {
      "requests": 103,
      "share_of_counted": 0.572,
@@ -374,16 +384,24 @@
    ],
    "top_our_agents": [
     {
-     "agent": "InstinctBot/1.0 (+https://yallarussi.com/bot) preflight",
-     "requests": 132
+     "agent": "MintKashOps/1.0",
+     "requests": 2636
     },
     {
-     "agent": "InstinctBot/1.0 (+https://yallarussi.com/bot)",
-     "requests": 23
+     "agent": "MintKashSmoke/1.0",
+     "requests": 1155
     },
     {
-     "agent": "yallarussi-seo/1.0 (+site-audit; contact@yallarussi.com)",
-     "requests": 6
+     "agent": "MintKashVerify/1.0",
+     "requests": 395
+    },
+    {
+     "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, l",
+     "requests": 282
+    },
+    {
+     "agent": "Mozilla/5.0 (apidomains)",
+     "requests": 211
     }
    ],
    "web_analytics": {
@@ -393,11 +411,11 @@
    "gap_to_monthly_target": {
     "target_visits_per_month": 1000000,
     "per_day_needed": 33333,
-    "human_strict_per_day": 1103,
-    "multiple_needed": 30.2,
+    "human_strict_per_day": 957,
+    "multiple_needed": 34.8,
     "note": "visits are not requests; this compares the goal with the strictest daily request count we trust, so the multiple is a floor, not a forecast"
    },
-   "headline": "9272 requests (bots and our own tools included) | 161 of them are our own tooling, not traffic | human_strict estimate 1103 requests from people (an ESTIMATE, not a person count) | Web Analytics visits: none recorded for this day",
+   "headline": "9272 requests (bots and our own tools included) | 4840 of them are our own tooling, not traffic | human_strict 957 requests from people (a request count, not a person count) | Web Analytics visits: none recorded for this day",
    "new_countries": [
     "CZ"
    ]
@@ -409,9 +427,11 @@
     "requests": 58680,
     "bytes": 1245336745
    },
-   "our_tooling_requests": 27329,
-   "human": 14677,
-   "human_strict": 0,
+   "our_tooling_requests": 38133,
+   "human": 3829,
+   "human_strict": 1452,
+   "human_strict_method": "direct count: requests whose user agent is a real browser, not ours, not a client, not a bot, and whose IP is neither in the heavy block nor in a cloud/proxy range",
+   "ip_ua_pairs": 988,
    "machine": {
     "requests": 63061,
     "share_of_counted": 1.0,
@@ -451,15 +471,16 @@
     "tooling": 9667,
     "bots_and_crawlers": 11388
    },
+   "unclassified_requests": 44,
    "counted_requests": 63061,
    "egypt_requests": 257,
    "egypt_breakdown": {
-    "our_tooling_requests": 0,
+    "our_tooling_requests": 104,
     "tooling": 0,
     "bots": 72,
-    "human": 185,
+    "human": 81,
     "machine": 0,
-    "human_strict": 185,
+    "human_strict": 81,
     "machine_detail": {
      "requests": 0,
      "share_of_counted": 0.0,
@@ -515,8 +536,8 @@
     "TH": 4,
     "MX": 2,
     "IL": 2,
-    "SA": 2,
     "LV": 2,
+    "SA": 2,
     "MA": 2,
     "AE": 2,
     "PY": 2,
@@ -553,20 +574,20 @@
      "requests": 22754
     },
     {
+     "agent": "yallarussi-sitemap-check/1.0",
+     "requests": 4944
+    },
+    {
      "agent": "Mozilla/5.0 (canonical audit)",
      "requests": 3117
     },
     {
-     "agent": "yallarussi-site-check/1.0",
-     "requests": 624
+     "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, l",
+     "requests": 2168
     },
     {
-     "agent": "site-auditor/1.0 (+https://github.com)",
-     "requests": 298
-    },
-    {
-     "agent": "InstinctBot/1.0 (+https://yallarussi.com/bot) preflight",
-     "requests": 266
+     "agent": "live-tree-check/1.0",
+     "requests": 2022
     }
    ],
    "web_analytics": {
@@ -645,11 +666,11 @@
    "gap_to_monthly_target": {
     "target_visits_per_month": 1000000,
     "per_day_needed": 33333,
-    "human_strict_per_day": 0,
-    "multiple_needed": null,
+    "human_strict_per_day": 1452,
+    "multiple_needed": 23.0,
     "note": "visits are not requests; this compares the goal with the strictest daily request count we trust, so the multiple is a floor, not a forecast"
    },
-   "headline": "58680 requests (bots and our own tools included) | 27329 of them are our own tooling, not traffic | human_strict estimate 0 requests from people (an ESTIMATE, not a person count) | human_strict is 0 here because every human-classified request came from the heavy-IP block: that is a filter artefact, NOT evidence that nobody visited | Web Analytics visits 28 (the only visitor count here)",
+   "headline": "58680 requests (bots and our own tools included) | 38133 of them are our own tooling, not traffic | human_strict 1452 requests from people (a request count, not a person count) | Web Analytics visits 28 (the only visitor count here)",
    "new_countries": [
     "AE",
     "AR",
