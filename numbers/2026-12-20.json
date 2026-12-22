@@ -222,7 +222,8 @@
     "note": "raw and outside-machine are HTTP requests, not visitors; web_analytics visits are the only visitor count here"
    },
    "our_tooling_requests": 4566,
-   "headline": "46658 requests (bots and our own tools included) | 4566 of them are our own tooling, not traffic | human_strict estimate 1672 requests from people (an ESTIMATE, not a person count) | Web Analytics visits 9 (the only visitor count here)"
+   "headline": "46658 requests (bots and our own tools included) | 4566 of them are our own tooling, not traffic | human_strict estimate 1672 requests from people (an ESTIMATE, not a person count) | Web Analytics visits 9 (the only visitor count here)",
+   "human_strict_method": "estimate: human requests scaled down by the machine share (no IP x UA pairs in this file)"
   },
   "mintkash.com": {
    "raw": {
@@ -405,7 +406,8 @@
     "note": "raw and outside-machine are HTTP requests, not visitors; web_analytics visits are the only visitor count here"
    },
    "our_tooling_requests": 77,
-   "headline": "9272 requests (bots and our own tools included) | 77 of them are our own tooling, not traffic | human_strict estimate 1883 requests from people (an ESTIMATE, not a person count) | Web Analytics visits 87 (the only visitor count here)"
+   "headline": "9272 requests (bots and our own tools included) | 77 of them are our own tooling, not traffic | human_strict estimate 1883 requests from people (an ESTIMATE, not a person count) | Web Analytics visits 87 (the only visitor count here)",
+   "human_strict_method": "estimate: human requests scaled down by the machine share (no IP x UA pairs in this file)"
   },
   "yallarussi.com": {
    "raw": {
@@ -598,7 +600,8 @@
     "note": "raw and outside-machine are HTTP requests, not visitors; web_analytics visits are the only visitor count here"
    },
    "our_tooling_requests": 34861,
-   "headline": "145846 requests (bots and our own tools included) | 34861 of them are our own tooling, not traffic | human_strict estimate 1148 requests from people (an ESTIMATE, not a person count) | Web Analytics visits 57 (the only visitor count here)"
+   "headline": "145846 requests (bots and our own tools included) | 34861 of them are our own tooling, not traffic | human_strict estimate 1148 requests from people (an ESTIMATE, not a person count) | Web Analytics visits 57 (the only visitor count here)",
+   "human_strict_method": "estimate: human requests scaled down by the machine share (no IP x UA pairs in this file)"
   }
  },
  "read_first": [
@@ -607,5 +610,6 @@
   "our_tooling_requests is us: never read it, or add it to anything, as traffic."
  ],
  "corrected_on": "2026-12-22",
- "correction": "uniques_after_machine and unique_ips_after_machine were removed: they subtracted an IP count from another IP count and left the heavy IPs requests in place. ours was renamed our_tooling_requests so it can never be read as traffic."
+ "correction": "uniques_after_machine and unique_ips_after_machine were removed: they subtracted an IP count from another IP count and left the heavy IPs requests in place. ours was renamed our_tooling_requests so it can never be read as traffic.",
+ "note_on_human_strict": "This file predates the IP x user-agent pairs, so its human_strict is an ESTIMATE (human requests scaled by the machine share). Files from 2026-12-21 onward count human_strict directly from IP x user-agent pairs. Do not compare the two as if they were the same measure."
 }
