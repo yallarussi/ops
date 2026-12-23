@@ -141,3 +141,20 @@ therefore show the slot with no iframe inside it while real visitors see the ad.
 - A render claim needs a real-device screenshot of the slot, not a headless browser.
 
 A slot count is readiness, not income. Never report a filled slot as revenue.
+
+## What Adsterra support has told us in writing
+
+Recorded so nobody asks again. Ticket #171185606, the publisher panel's Intercom thread.
+
+- **ads.txt:** "We do not provide an ads.txt file as our advertisers do not require it." They
+  offered the account data so we can publish our own. So `deploy/ads-txt/` stays our job, and a
+  missing vendor ads.txt is not a defect to chase.
+- **Category blocking:** on 2026-12-21 Paul unlinked "Gambling/Betting/Casino and Alert campaigns"
+  from the account. That is the one block they have actually done for us, and it is account-wide.
+- **Screenshots:** they do not open links. A screenshot sent as a URL is a screenshot that never
+  arrived ("unfortunately, your screenshots were not attached"). Send the file itself in the chat.
+- **The unlink did not hold:** the fake Android security-update creative served again on
+  mintkash.com on 2026-12-23, after the unlink. Every recurrence needs its own screenshot, its own
+  message, and a request for the advertiser's name in writing.
+- **Composer:** the panel's message box sends on Enter, so a message with blank lines arrives as
+  several separate bubbles. Type one paragraph, then press the send arrow.
