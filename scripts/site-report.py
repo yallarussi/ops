@@ -48,6 +48,37 @@ def extra_lines(rec):
     return out
 
 
+def gsc_block(day):
+    """Google clicks first: the only traffic number our own checks cannot pollute.
+
+    Every figure prints with its source, its time range and its scope, because a number
+    without those three is a claim nobody can check.
+    """
+    path = os.path.join('numbers', '%s-gsc.json' % day)
+    if not os.path.exists(path):
+        # fall back to the newest reading we have, and say which day it is
+        cands = sorted(f for f in os.listdir('numbers') if f.endswith('-gsc.json'))
+        path = os.path.join('numbers', cands[-1]) if cands else ''
+    if not path or not os.path.exists(path):
+        print()
+        print('Google clicks: not measured for this day (no numbers/%s-gsc.json).' % day)
+        print('  A site with no Search Console property is NOT zero clicks; it is unmeasured.')
+        return
+    g = json.load(open(path, encoding='utf-8'))
+    print()
+    print('Google clicks (source: %s)' % g.get('source'))
+    if os.path.basename(path) != '%s-gsc.json' % day:
+        print('  NOTE: this reading is from %s, not from the report day.' % os.path.basename(path).replace('-gsc.json',''))
+    print('  range: selector %s, data actually covers %s' % (g.get('range_selector'), g.get('data_actually_covers')))
+    for site, v in (g.get('sites') or {}).items():
+        if v.get('state') == 'not measured':
+            print('  %-18s NOT MEASURED - %s' % (site, v.get('why')))
+        else:
+            print('  %-18s %d clicks, %d impressions, CTR %s%% | scope: %s'
+                  % (site, v.get('clicks') or 0, v.get('impressions') or 0,
+                     round((v.get('ctr') or 0) * 100), v.get('scope')))
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else None
     path = load(arg)
@@ -56,7 +87,9 @@ def main():
         return 2
     d = json.load(open(path, encoding='utf-8'))
     print('== %s ==' % d.get('date'))
-    print('source: %s' % d.get('source'))
+    gsc_block(d.get('date'))
+    print()
+    print('Cloudflare requests and Web Analytics (source: %s)' % d.get('source'))
     for site, rec in (d.get('sites') or {}).items():
         print()
         print(site)
@@ -79,7 +112,9 @@ def main():
         if reading.get('looks_like_a_person_in_egypt'):
             print('  read as people: ' + ', '.join(reading['looks_like_a_person_in_egypt']))
     print()
-    print('reminder: only Web Analytics visits is a visitor count. Everything else is requests or IPs.')
+    print('reminder: every number above carries its source, its range and its scope. A traffic number')
+    print('without all three is noise. Google clicks are the cleanest signal; Web Analytics is a ceiling')
+    print('because our own checks add visits to it; everything else is requests or IPs, never visitors.')
     return 0
 
 
