@@ -1,0 +1,25 @@
+{
+ "read_on": "2026-12-23",
+ "source": "Google Search Console, Performance report, read from the screen (no API connected)",
+ "range_selector": "28 days",
+ "data_actually_covers": "2026-12-19..2026-12-21",
+ "warning": "The 28-day selector returns only three days of data because the properties were added on 19 December. Quote the range with the number.",
+ "sites": {
+  "emtehanaty.com": {
+   "clicks": 12,
+   "impressions": 298,
+   "ctr": 0.04,
+   "scope": "site-wide (sc-domain:emtehanaty.com)"
+  },
+  "yallarussi.com": {
+   "clicks": 6,
+   "impressions": 1560,
+   "ctr": 0.04,
+   "scope": "site-wide (sc-domain:yallarussi.com)"
+  },
+  "mintkash.com": {
+   "state": "not measured",
+   "why": "Search Console shows no access for paselabdallah4@gmail.com: the property is not linked, so there is no click data at all. Not zero clicks."
+  }
+ }
+}
