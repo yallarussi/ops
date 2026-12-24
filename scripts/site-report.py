@@ -74,9 +74,12 @@ def gsc_block(day):
         if v.get('state') == 'not measured':
             print('  %-18s NOT MEASURED - %s' % (site, v.get('why')))
         else:
+            pct = (v.get('ctr') or 0) * 100
+            # 0.4% and 0% are different claims; never round a real rate down to zero
+            pct_s = ('%.1f' % pct) if pct < 1 else ('%.0f' % pct)
             print('  %-18s %d clicks, %d impressions, CTR %s%% | scope: %s'
                   % (site, v.get('clicks') or 0, v.get('impressions') or 0,
-                     round((v.get('ctr') or 0) * 100), v.get('scope')))
+                     pct_s, v.get('scope')))
 
 
 def main():
