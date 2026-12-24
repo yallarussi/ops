@@ -3,19 +3,28 @@ name: preflight
 # A check that nothing calls is a script, not a gate. This runs the same preflight the deploy lanes
 # run, on a schedule and on demand, so a site that stops serving its ad unit, loses the Web
 # Analytics beacon or hides its slot shows up here within the hour instead of in a monthly report.
+#
+# The hourly check samples one page per path family. That is not enough: on 2026-12-23 preflight was
+# green while 2255 of 2415 /w/ pages carried no beacon, so their visits were never counted and the
+# gap only surfaced when somebody walked the sitemap by hand. So every six hours a second job walks
+# the sitemaps and counts pages, which turns "one sampled page is fine" into "N of N pages carry it".
 on:
   schedule:
-    - cron: '20 * * * *'   # hourly, on the 20th minute
+    - cron: '20 * * * *'     # hourly, on the 20th minute: the sampled check
+    - cron: '20 */6 * * *'   # every six hours: the sitemap-wide beacon count
   workflow_dispatch:
   push:
     paths:
       - 'scripts/preflight.py'
+      - 'scripts/beacon-audit.py'
 
 permissions:
   contents: read
 
 jobs:
   preflight:
+    # the six-hourly fire belongs to beacon-coverage, so the sampled check does not run twice
+    if: github.event.schedule != '20 */6 * * *'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,3 +34,28 @@ jobs:
       - name: Check the three sites
         run: python scripts/preflight.py
       # exit 1 fails the job on purpose: a red run here means a site is not serving what we think.
+
+  beacon-coverage:
+    if: github.event.schedule == '20 */6 * * *' || github.event_name == 'workflow_dispatch' || github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      # 50 pages per site is a sample of the sitemap, not a census: it catches a family that lost the
+      # beacon (the 2026-12-23 case) without making 2700 requests every six hours. A run with
+      # --limit 0 checks every page in the sitemap.
+      - name: Count pages that carry the beacon
+        run: |
+          set -o pipefail
+          fail=0
+          for site in emtehanaty.com yallarussi.com mintkash.com; do
+            echo "== $site"
+            python scripts/beacon-audit.py "$site" --limit 50 --workers 8 --gate || fail=1
+          done
+          exit $fail
+      # --gate exits 1 when a page in the sitemap carries no beacon. The pages deliberately kept
+      # beacon-free on app.mintkash.com (signup, code, withdraw: they take credentials, see
+      # yallarussi/mintkash scripts/analytics-exempt.txt) are not in these sitemaps, so they do not
+      # trip this.
