@@ -42,6 +42,16 @@ SITES = {
 }
 # Warn-only sites: a gap that should stay visible without blocking an unrelated deploy.
 WARN = {}
+
+# Pages that must NOT carry a beacon, with the reason, so a red run always means a real gap.
+# Rule from the mintkash repo (scripts/analytics-exempt.txt, commit afeff60, 2026-12-23):
+# "no analytics beacon on any page that takes credentials, personal data or payment/withdrawal."
+# For these pages the test inverts: a beacon is the failure, its absence is the pass.
+EXPECTED_ABSENT = {
+    ('app.mintkash.com', '/signup'):
+        'takes credentials; beacon removed on purpose 2026-12-23 '
+        '(yallarussi/mintkash scripts/analytics-exempt.txt, commit afeff60)',
+}
 UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
 
 
@@ -73,11 +83,24 @@ def check(site, conf):
     for page in conf['pages']:
         url = 'https://' + site + page
         row = {'url': url, 'ok': False}
+        absent_reason = EXPECTED_ABSENT.get((site, page))
         try:
             status, html = fetch(url)
             row['http'] = status
             token = beacon_token(html)
             row['token'] = token
+            if absent_reason:
+                row['expected'] = 'absent'
+                row['reason'] = absent_reason
+                if status != 200:
+                    row['why'] = 'HTTP %s' % status
+                elif token is not None:
+                    row['why'] = ('beacon present on a page that must not carry one: '
+                                  'this page takes credentials (%s)' % absent_reason)
+                else:
+                    row['ok'] = True
+                rows.append(row)
+                continue
             if status != 200:
                 row['why'] = 'HTTP %s' % status
             elif token is None:
