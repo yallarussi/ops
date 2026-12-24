@@ -1,25 +1,28 @@
 {
- "read_on": "2026-12-23",
+ "read_on": "2026-12-24",
+ "read_at": "2026-12-24 06:50-06:51 EET",
  "source": "Google Search Console, Performance report, read from the screen (no API connected)",
- "range_selector": "28 days",
- "data_actually_covers": "2026-12-19..2026-12-21",
- "warning": "The 28-day selector returns only three days of data because the properties were added on 19 December. Quote the range with the number.",
+ "range_selector": "28 days (clicked 28 days explicitly; the 3-month selector returns the identical totals, because the property has no data before 18 December)",
+ "data_actually_covers": "2026-12-18..2026-12-22",
+ "warning": "Search Console lags about two days: on 24 December the newest complete day is 22 December. The range selector says 28 days, but only five days of data exist, so quote the coverage with the number.",
  "sites": {
   "emtehanaty.com": {
-   "clicks": 12,
-   "impressions": 298,
-   "ctr": 0.04,
+   "clicks": 36,
+   "impressions": 925,
+   "ctr": 0.039,
+   "position": 9,
    "scope": "site-wide (sc-domain:emtehanaty.com)"
   },
   "yallarussi.com": {
-   "clicks": 6,
-   "impressions": 1560,
-   "ctr": 0.04,
-   "scope": "site-wide (sc-domain:yallarussi.com)"
+   "clicks": 9,
+   "impressions": 2470,
+   "ctr": 0.004,
+   "position": 13.5,
+   "scope": "site-wide (sc-domain:yallarussi.com); impressions shown as 2.47 thousand in the console, so treat 2470 as rounded"
   },
   "mintkash.com": {
    "state": "not measured",
-   "why": "Search Console shows no access for paselabdallah4@gmail.com: the property is not linked, so there is no click data at all. Not zero clicks."
+   "why": "Search Console answers 'ليس لديك إذن الوصول' (no access) for paselabdallah4@gmail.com, re-checked 2026-12-24 06:51 EET. The property is not linked, so there is no click data at all. Not zero clicks."
   }
  }
 }
