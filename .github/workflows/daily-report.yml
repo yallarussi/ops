@@ -6,8 +6,11 @@ name: daily numbers report
 # refuses to print a stale file as if it were today's.
 
 on:
-  schedule:
-    - cron: '0 4 * * *'   # 04:00 UTC = 06:00 Cairo
+  # Schedule disabled 2026-12-25 for the same reason as numbers.yml: the numbers dump cannot run
+  # without CLOUDFLARE_ANALYTICS_TOKEN, so numbers/latest.json ages past the freshness check and
+  # this report fails every morning. Restore the cron when the dump runs again.
+  # schedule:
+  #   - cron: '0 4 * * *'   # 04:00 UTC = 06:00 Cairo
   workflow_dispatch:
 
 permissions:
