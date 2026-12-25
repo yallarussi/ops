@@ -1,0 +1,28 @@
+{
+ "read_on": "2026-12-25",
+ "read_at": "2026-12-25 06:35-06:36 EET",
+ "source": "Google Search Console, Performance report, read from the screen (no API connected, no scheduled job)",
+ "range_selector": "28 days clicked for emtehanaty; 3 months was the default on yallarussi and returns the same totals because the properties have no data before 18 December",
+ "data_actually_covers": "2026-12-18..2026-12-23",
+ "warning": "Search Console lags about two days: on 25 December the newest complete day is 23 December. Only six days of data exist, so quote the coverage with the number.",
+ "sites": {
+  "emtehanaty.com": {
+   "clicks": 38,
+   "impressions": 959,
+   "ctr": 0.04,
+   "position": 8.9,
+   "scope": "site-wide (sc-domain:emtehanaty.com)"
+  },
+  "yallarussi.com": {
+   "clicks": 9,
+   "impressions": 2490,
+   "ctr": 0.004,
+   "position": 13.4,
+   "scope": "site-wide (sc-domain:yallarussi.com); impressions shown as 2.49 thousand in the console, so treat 2490 as rounded"
+  },
+  "mintkash.com": {
+   "state": "not measured",
+   "why": "Search Console answers 'ليس لديك إذن الوصول' (no access) for paselabdallah4@gmail.com, re-checked 2026-12-25 06:36 EET. The property is not linked, so there is no click data at all. Not zero clicks."
+  }
+ }
+}
