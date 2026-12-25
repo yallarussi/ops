@@ -49,6 +49,12 @@ DIGITS = {ord(a): str(i) for i, a in enumerate('٠١٢٣٤٥٦٧٨٩')}
 DIGITS.update({ord(a): str(i) for i, a in enumerate('۰۱۲۳۴۵۶۷۸۹')})
 # The title side is a word match on purpose: the claim under test is the words themselves.
 MODELS_IN_TITLE = re.compile('نماذج|نموذج')
+# A subject label the site itself carries wrong: «الإصطناعي» is hamzat qat where the word takes
+# hamzat wasl. A title is indexed as written, so it is corrected here and reported, and the label
+# the page is built from needs the same fix or the generator keeps putting it back.
+SPELLING = {'الإصطناعي': 'الاصطناعي'}
+YEAR_PAIR = re.compile(r'(20\d\d)\s*/\s*(20\d\d)')
+AR_DIGITS = '٠١٢٣٤٥٦٧٨٩'
 EXAMS_IN_TITLE = re.compile('امتحانات(?!ي)')
 # The evidence side is counted, never searched.
 # A count is a number followed by the word for the thing. Matching the word alone is what let
@@ -145,22 +151,31 @@ def findings(rec):
 
 
 def suggest(rec):
-    """The title this page's own data supports."""
+    """The title this page's own data supports: its noun, its year, spelled right."""
     c, title = rec['counts'], rec['title']
-    if c is None or c['evidence'] > 0:
+    if c is None:
         return title
     new = title
-    # drop a model promise from a list like «النماذج والمواعيد والتقييمات»
-    for frag in ('النماذج و', 'والنماذج و', 'نماذج و', ' النماذج', 'نماذج'):
-        if frag in new:
-            new = new.replace(frag, '', 1)
-            break
-    new = re.sub(r'—\s*—', '—', new)
-    new = re.sub(r'—\s*و', '— ', new)
-    new = re.sub(r'\s{2,}', ' ', new).strip()
-    if new == title and EXAMS_IN_TITLE.search(title) and c['specs'] > 0:
-        # «امتحانات دمج — الأول الثانوي» with specs only
-        new = EXAMS_IN_TITLE.sub('مواصفات امتحانات', title, count=1)
+    if c['evidence'] == 0:
+        # drop a model promise from a list like «النماذج والمواعيد والتقييمات»
+        for frag in ('النماذج و', 'والنماذج و', 'نماذج و', ' النماذج', 'نماذج'):
+            if frag in new:
+                new = new.replace(frag, '', 1)
+                break
+        new = re.sub(r'—\s*—', '—', new)
+        new = re.sub(r'—\s*و', '— ', new)
+        new = re.sub(r'\s{2,}', ' ', new).strip()
+        if new == title and EXAMS_IN_TITLE.search(title) and c['specs'] > 0:
+            # «امتحانات دمج — الأول الثانوي» holding specifications only
+            new = EXAMS_IN_TITLE.sub('مواصفات امتحانات', title, count=1)
+    for wrong, right in SPELLING.items():
+        new = new.replace(wrong, right)
+    # every other title on the site carries the academic year; take it from the page's count line
+    m = YEAR_PAIR.search(c['line'])
+    if m and '٢٠٢٧' not in new and '2027' not in new:
+        year = ''.join(AR_DIGITS[int(d)] for d in m.group(2))
+        head, sep, brand = new.partition(' | ')
+        new = (head + ' ' + year + (sep + brand if sep else '')).strip()
     return new
 
 
@@ -175,6 +190,25 @@ def self_test():
     plural = ('<title>امتحانات الثالث الإعدادي ٢٠٢٧ — النماذج والمواعيد والتقييمات | امتحاناتي</title>'
               '<p class="h2sub">٢٢ ملف</p>'
               '<section id="school-exams"><ul class="files">' + '<li class="file">x</li>' * 4 + '</ul></section>')
+    # the generator has to add the year the page's count line carries, and fix the spelling the
+    # site's own label gets wrong, or the reviewed text and the generated text drift apart
+    want = 'مواصفات امتحانات دمج — الأول الثانوي ٢٠٢٧ | امتحاناتي'
+    got = suggest(judge('https://emtehanaty.com/special-needs/integration/g1s/',
+                        '<title>امتحانات دمج — الأول الثانوي | امتحاناتي</title>'
+                        '<p class="h2sub">15 مواصفة · 2026/2027</p>'))
+    if got != want:
+        ok = False
+        print(f'  self-test WRONG generated title: {got!r} want {want!r}')
+    else:
+        print('  self-test ok    generator adds the year: ' + got)
+    got2 = suggest(judge('https://emtehanaty.com/g/g1s/weekly-programming-ai-arabic/',
+                         '<title>امتحانات الأول الثانوي البرمجة والذكاء الإصطناعي ٢٠٢٧ | امتحاناتي</title>'
+                         '<p class="h2sub">١ مواصفة · 2026/2027</p>'))
+    if 'الإصطناعي' in got2 or 'الاصطناعي' not in got2:
+        ok = False
+        print(f'  self-test WRONG spelling: {got2!r}')
+    else:
+        print('  self-test ok    generator fixes the spelling: ' + got2)
     cases = [('healthy page (10 school papers)', healthy, 'https://emtehanaty.com/g/g2p/', False),
              ('broken page (specs only, title says exams)', broken, 'https://emtehanaty.com/special-needs/integration/g1s/', True),
              ('plural trap (4 school papers, count line says «٢٢ ملف»)', plural, 'https://emtehanaty.com/g/g3p/', False)]
