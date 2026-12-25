@@ -18,6 +18,7 @@ on:
       - 'scripts/preflight.py'
       - 'scripts/beacon-audit.py'
       - 'scripts/og-titles.py'
+      - 'scripts/title-truth.py'
 
 permissions:
   contents: read
@@ -71,3 +72,20 @@ jobs:
       # beacon-free on app.mintkash.com (signup, code, withdraw: they take credentials, see
       # yallarussi/mintkash scripts/analytics-exempt.txt) are not in these sitemaps, so they do not
       # trip this.
+
+  title-truth:
+    if: github.event.schedule == '20 */6 * * *' || github.event_name == 'workflow_dispatch' || github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      # A title that promises material the page does not hold. On 2026-12-25 that was 5 pages: four
+      # special-needs pages titled "امتحانات" holding only paper specifications, and one subject page
+      # holding one. --self-test runs first so a broken gate fails before it judges the site.
+      - name: Titles that promise what the page does not have
+        run: |
+          python scripts/title-truth.py --self-test
+          python scripts/title-truth.py emtehanaty.com --paths /g/,/special-needs/ --gate
+      # exit 1 fails the job on purpose: the title says "امتحانات" and the page has none.
