@@ -89,3 +89,31 @@ December, and nobody here knows which site that is.
 
 Until this is closed, a day with no rows is written as **"no rows recorded"**, never as zero
 visitors. Those are different claims.
+
+## Root cause, found 2026-12-25: the snippet carried the site tag where the site token belongs
+
+The account API returns two different 32-hex strings per Web Analytics site, and the dashboard
+shows the tag far more prominently:
+
+| site | site_tag (what our pages sent) | site_token (what the beacon needs) |
+|---|---|---|
+| emtehanaty.com | `683b8ec3cae1435eb88e68a5fa929f69` | `4e5d6c39f459497b80632b430cef2449` |
+| yallarussi.com | `aba3574b4bc94c82934bc36409c963b1` | `1f87ada4d92d4800aeaab8cc83a2dbcc` |
+| mintkash.com | `cc17feb7e5a2454683400b998316a971` | `93c859c2aba34ed998734e6318da3495` |
+
+The API's own `snippet` field for each site uses the **site_token**. Our pages used the tag.
+
+**The control that settles it:** the fourth site on the account, `quickkit-a0d.pages.dev`
+(site_tag `2b7b4ee9bc664f3095af41acda56b2bf`), serves `"token": "47cf2a9bbcf84e36a12e67c70ac3d978"`
+— its site token — and it is the only site on the account that recorded rows on 22, 23 and 24
+December. Every site that sent the tag recorded nothing once the edge injection stopped.
+
+**So the sequence was:** until 22 December the zone injected the beacon itself with the right
+token, and the page-level snippet was irrelevant. On 23 December the sites moved to the JS snippet,
+the page became the only source, and the page was carrying the wrong string. The beacon loaded,
+fired, and Cloudflare dropped every request.
+
+**The fix** is one string per site: replace the tag with the site token in the guarded loader.
+`beacon-check.py` now expects the site token and prints both values when they differ, so it stays
+red until the sites are corrected — on purpose, because this is a total loss of visitor data, not a
+cosmetic gap.
