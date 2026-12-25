@@ -383,8 +383,31 @@ def main():
            'caveat': CAVEAT,
            'source': source,
            'sites': {name: summarise(site) for name, site in dump['sites'].items()}}
+
+    # Properties that are not a Cloudflare zone: a Pages project has no zone, so it never appears in
+    # the per-zone dump and its visits are invisible to every report that says "the three sites".
+    # QuickKit is live, carries no ads, and is kept out of the index on purpose until launch day.
+    for name, rec in (dump.get('pages_sites') or {}).items():
+        wa = rec.get('web_analytics') or {}
+        out['sites'][name] = {
+            'kind': 'pages',
+            'source': 'Cloudflare Web Analytics (RUM) only - a Pages project has no zone',
+            'web_analytics': {
+                'available': wa.get('visits') is not None,
+                'visits': wa.get('visits'),
+                'pageviews': wa.get('pageviews'),
+                'source': 'Cloudflare Web Analytics (RUM, JavaScript beacon, bots excluded)',
+                'note': 'no zone: there is no request count for this property, only beacon pageviews',
+            },
+            'raw': {'requests': None},
+            'headline': ('%d Web Analytics visits (the only number a Pages project has; no request '
+                         'counts, no zone)' % (wa.get('visits') or 0)) if wa.get('visits') is not None
+                        else 'Web Analytics: no rows recorded for this day (no zone: no request counts either)',
+        }
     MONTHLY_TARGET = 1000000  # the goal: a million visits a month
     for name, rec in out['sites'].items():
+        if rec.get('kind') == 'pages':
+            continue  # no zone, so no request counts to compare with a monthly target
         per_day_needed = MONTHLY_TARGET / 30.0
         hs = rec.get('human_strict') or 0
         rec['gap_to_monthly_target'] = {
@@ -397,6 +420,8 @@ def main():
         }
 
     for rec in out['sites'].values():
+        if rec.get('kind') == 'pages':
+            continue  # headline already written from the only number a Pages project has
         req = rec['raw']['requests'] or 0
         direct = str(rec.get('human_strict_method') or '').startswith('direct')
         hs_label = ('human_strict %d requests from people (a request count, not a person count)'
@@ -414,6 +439,9 @@ def main():
         else:
             rec['headline'] += ' | Web Analytics visits: none recorded for this day'
     for rec in out['sites'].values():
+        if rec.get('kind') == 'pages':
+            rec['new_countries'] = []
+            continue
         rec['new_countries'] = sorted(set((rec.get('countries') or {}).keys()) - seen_countries) if seen_countries else []
     os.makedirs('numbers', exist_ok=True)
     blob = json.dumps(out, ensure_ascii=False, indent=1)
