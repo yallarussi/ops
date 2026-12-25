@@ -21,22 +21,31 @@ import re
 import sys
 import urllib.request
 
+# The value the beacon must carry is the site's **site_token**, not its site_tag. They are two
+# different 32-hex strings and the dashboard shows the tag far more prominently, which is how the
+# tag ended up in the snippets. On 2026-12-25 the account API returned both for every site:
+#   emtehanaty  tag 683b8ec3cae1435eb88e68a5fa929f69  token 4e5d6c39f459497b80632b430cef2449
+#   yallarussi  tag aba3574b4bc94c82934bc36409c963b1  token 1f87ada4d92d4800aeaab8cc83a2dbcc
+#   mintkash    tag cc17feb7e5a2454683400b998316a971  token 93c859c2aba34ed998734e6318da3495
+# Every site was sending the tag, so from the day the edge injection stopped (2026-12-23, when the
+# sites moved from automatic injection to the JS snippet) the beacon kept sending and Cloudflare
+# kept dropping it: emtehanaty and yallarussi recorded no rows at all on 23 and 24 December.
 SITES = {
     'yallarussi.com': {
-        'token': 'aba3574b4bc94c82934bc36409c963b1',
+        'token': '1f87ada4d92d4800aeaab8cc83a2dbcc',
         'pages': ['/', '/library', '/7-days'],
     },
     'emtehanaty.com': {
-        'token': '683b8ec3cae1435eb88e68a5fa929f69',
+        'token': '4e5d6c39f459497b80632b430cef2449',
         'pages': ['/'],
     },
     'mintkash.com': {
-        'token': 'cc17feb7e5a2454683400b998316a971',
+        'token': '93c859c2aba34ed998734e6318da3495',
         'pages': ['/', '/app/'],
     },
-    # the app host got its beacon on 2026-12-22, so it is enforced from now on
+    # the app host carries the same site as mintkash.com
     'app.mintkash.com': {
-        'token': 'cc17feb7e5a2454683400b998316a971',
+        'token': '93c859c2aba34ed998734e6318da3495',
         'pages': ['/', '/signup'],
     },
 }
@@ -106,7 +115,10 @@ def check(site, conf):
             elif token is None:
                 row['why'] = 'no data-cf-beacon tag in the served HTML'
             elif token != conf['token']:
-                row['why'] = 'wrong token: expected %s' % conf['token']
+                row['why'] = ('wrong token: the page sends %s, the site token is %s. '
+                              'Cloudflare accepts only the site token; a page sending anything '
+                              'else loads the beacon and the data is dropped.'
+                              % (token, conf['token']))
             else:
                 row['ok'] = True
         except Exception as e:
