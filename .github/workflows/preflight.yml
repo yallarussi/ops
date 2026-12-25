@@ -17,6 +17,7 @@ on:
     paths:
       - 'scripts/preflight.py'
       - 'scripts/beacon-audit.py'
+      - 'scripts/og-titles.py'
 
 permissions:
   contents: read
@@ -46,6 +47,17 @@ jobs:
       # 50 pages per site is a sample of the sitemap, not a census: it catches a family that lost the
       # beacon (the 2026-12-23 case) without making 2700 requests every six hours. A run with
       # --limit 0 checks every page in the sitemap.
+      - name: Pages that share a social title
+        run: |
+          set -o pipefail
+          fail=0
+          for site in yallarussi.com emtehanaty.com; do
+            python scripts/og-titles.py "$site" --limit 60 --workers 8 --gate || fail=1
+          done
+          exit $fail
+      # A shared og:title means every WhatsApp share of those pages shows another page's title.
+      # 38 pages had it on 2026-12-25 and it was found by hand; this is that check, automated.
+
       - name: Count pages that carry the beacon
         run: |
           set -o pipefail
