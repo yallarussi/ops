@@ -1,9 +1,0 @@
-# Titles that promise what the page does not hold, and the title the page's own data supports.
-# path,old title,new title - the old title is here so the applier can prove it is looking at the
-# same page: a build that has moved on is a MISMATCH, not a silent no-op.
-# Source: scripts/title-truth.py --generate on 2026-12-25 (5 of 233 pages under /g/ and /special-needs/).
-/special-needs/integration/g1s/,امتحانات دمج — الأول الثانوي | امتحاناتي,مواصفات امتحانات دمج — الأول الثانوي ٢٠٢٧ | امتحاناتي
-/special-needs/visual-impairment/g1s/,امتحانات إعاقة بصرية — الأول الثانوي | امتحاناتي,مواصفات امتحانات إعاقة بصرية — الأول الثانوي ٢٠٢٧ | امتحاناتي
-/special-needs/integration/g2s/,امتحانات دمج — الثاني الثانوي | امتحاناتي,مواصفات امتحانات دمج — الثاني الثانوي ٢٠٢٧ | امتحاناتي
-/special-needs/hearing-impairment/g1s/,امتحانات إعاقة سمعية — الأول الثانوي | امتحاناتي,مواصفات امتحانات إعاقة سمعية — الأول الثانوي ٢٠٢٧ | امتحاناتي
-/g/g1s/weekly-programming-ai-arabic/,امتحانات الأول الثانوي البرمجة والذكاء الاصطناعي ٢٠٢٧ | امتحاناتي,مواصفات امتحانات الأول الثانوي البرمجة والذكاء الاصطناعي ٢٠٢٧ | امتحاناتي
