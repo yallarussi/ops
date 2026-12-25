@@ -1,0 +1,611 @@
+{
+ "date": "2026-12-24",
+ "generated_at": "2026-12-25T06:35:36+02:00",
+ "read_first": [
+  "No number in this file is a visitor count except web_analytics.visits, and that one comes from Cloudflare Web Analytics (a JavaScript beacon), not from this script.",
+  "human_strict is an ESTIMATE of requests from people. It is not a count of people, and it is the only traffic number here worth quoting.",
+  "our_tooling_requests is us: never read it, or add it to anything, as traffic."
+ ],
+ "units": {
+  "raw.requests": "HTTP requests (any file: html, css, js, json, pdf). Bots and our tools included.",
+  "raw.pageviews": "HTML page views as counted by Cloudflare (requests, not people)",
+  "raw.uniques": "unique IP addresses for the day, bots included. An IP count, NOT visitors.",
+  "our_tooling_requests": "requests whose user agent is one of our own tools. Us, not an audience.",
+  "human": "requests that are not ours, not an HTTP client, not a known bot. An estimate, not a person count.",
+  "human_strict": "human minus the machine block. The number to quote, and still an ESTIMATE of requests, not people.",
+  "machine": "requests from IPs over 200/day, or from one browser user agent carrying more than half the day (union estimate)",
+  "not_human.tooling": "requests from generic HTTP clients: scanners and our own scripts",
+  "not_human.bots_and_crawlers": "requests from named crawlers and scanners. Search crawlers are wanted and must not be blocked.",
+  "egypt_requests": "HTTP requests from Egypt. A request count.",
+  "egypt_breakdown.human_strict": "Egypt requests that survive the same filter. An estimate, not people.",
+  "ip_request_histogram": "how many IPs made how many requests. The shape of the traffic, not a head count.",
+  "referrers": "requests by the referring site",
+  "web_analytics.visits": "the only visitor count in this file: Cloudflare Web Analytics, JavaScript beacon, bots that run no JavaScript never appear"
+ },
+ "caveat": "raw counts include our own tools and crawlers, so they are never an audience. human and human_strict are estimates built from user agent and IP behaviour, and they are request counts, not people. Quote human_strict for traffic, and quote web_analytics.visits for visitors; nothing else in this file is a visitor number. Search crawlers (Ahrefs, GPTBot, Bing, Yandex) count as not-human but must not be blocked. No figure here is produced by subtracting an IP count from another count: that subtraction was removed on 2026-12-22 because it left the heavy IPs requests in place.",
+ "source": "Cloudflare dashboard session (read-only GraphQL)",
+ "sites": {
+  "emtehanaty.com": {
+   "raw": {
+    "uniques": 669,
+    "pageviews": 10897,
+    "requests": 13545,
+    "bytes": 604204135
+   },
+   "our_tooling_requests": 7624,
+   "human": 1104,
+   "human_strict": 426,
+   "human_strict_method": "direct count: requests whose user agent is a real browser, not ours, not a client, not a bot, and whose IP is neither in the heavy block nor in a cloud/proxy range",
+   "ip_ua_pairs": 706,
+   "machine": {
+    "requests": 11947,
+    "share_of_counted": 0.883,
+    "ip_threshold": 200,
+    "ua_share_threshold": 0.5,
+    "heavy_ips": [
+     {
+      "ip": "144.90.86.143",
+      "requests": 6137
+     },
+     {
+      "ip": "52.176.37.70",
+      "requests": 398
+     },
+     {
+      "ip": "144.90.86.77",
+      "requests": 295
+     },
+     {
+      "ip": "64.70.115.179",
+      "requests": 280
+     },
+     {
+      "ip": "35.84.134.195",
+      "requests": 251
+     }
+    ],
+    "heavy_ip_count": 7,
+    "heavy_ip_requests": 7797,
+    "heavy_ip_share_of_ip_total": 0.883,
+    "dominant_ua": null,
+    "dominant_ua_requests": 0,
+    "note": "union estimate: the larger of (share of requests coming from IPs over the threshold) and (requests from a single dominant browser user agent); not an exact set",
+    "requests_of_raw": 11960
+   },
+   "not_human": {
+    "tooling": 671,
+    "bots_and_crawlers": 3990
+   },
+   "unclassified_requests": 145,
+   "counted_requests": 13534,
+   "egypt_requests": 33,
+   "egypt_breakdown": {
+    "our_tooling_requests": 0,
+    "tooling": 0,
+    "bots": 0,
+    "human": 33,
+    "machine": 26,
+    "human_strict": 7,
+    "machine_detail": {
+     "requests": 26,
+     "share_of_counted": 0.788,
+     "ip_threshold": 200,
+     "ua_share_threshold": 0.5,
+     "heavy_ips": [],
+     "heavy_ip_count": 0,
+     "heavy_ip_requests": 0,
+     "heavy_ip_share_of_ip_total": 0.0,
+     "dominant_ua": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0",
+     "dominant_ua_requests": 26,
+     "note": "union estimate: the larger of (share of requests coming from IPs over the threshold) and (requests from a single dominant browser user agent); not an exact set",
+     "requests_of_raw": 26
+    },
+    "distinct_ips_seen": 3
+   },
+   "referrers": {
+    "available": false,
+    "reason": "unknown field \"refererHost\""
+   },
+   "countries": {
+    "US": 12777,
+    "SG": 318,
+    "DE": 206,
+    "EG": 33,
+    "BR": 33,
+    "GB": 14,
+    "CA": 10,
+    "BD": 10,
+    "CN": 9,
+    "AR": 9,
+    "MA": 8,
+    "MY": 8,
+    "PK": 6,
+    "ZA": 5,
+    "HU": 5,
+    "PY": 5,
+    "NL": 5,
+    "TR": 4,
+    "AZ": 4,
+    "MX": 4,
+    "IN": 4,
+    "CO": 3,
+    "BY": 3,
+    "AE": 3,
+    "UA": 3,
+    "FR": 3,
+    "VE": 3,
+    "HK": 2,
+    "ID": 2,
+    "EC": 2,
+    "RO": 2,
+    "IE": 2,
+    "TW": 2,
+    "KZ": 2,
+    "ET": 2,
+    "ES": 2,
+    "EE": 1,
+    "BG": 1,
+    "DO": 1,
+    "TH": 1,
+    "JO": 1,
+    "FI": 1,
+    "PL": 1,
+    "TN": 1,
+    "OM": 1,
+    "TG": 1,
+    "PH": 1,
+    "DZ": 1,
+    "IL": 1,
+    "LB": 1
+   },
+   "ip_request_histogram": {
+    "1": 649,
+    "2-5": 0,
+    "6-20": 0,
+    "21+": 20,
+    "tail_estimated": 649,
+    "ips_seen_in_rows": 20,
+    "uniques": 669
+   },
+   "top_pages": [
+    {
+     "path": "/",
+     "count": 520
+    },
+    {
+     "path": "/wp-admin/install.php",
+     "count": 131
+    },
+    {
+     "path": "/dates/",
+     "count": 109
+    }
+   ],
+   "top_our_agents": [
+    {
+     "agent": "Mozilla/5.0 (compatible; audit)",
+     "requests": 5292
+    },
+    {
+     "agent": "InstinctBot/1.0 (+https://yallarussi.com/bot) preflight",
+     "requests": 788
+    },
+    {
+     "agent": "live-tree-check/1.0",
+     "requests": 643
+    },
+    {
+     "agent": "site-auditor/1.0 (+https://github.com)",
+     "requests": 398
+    },
+    {
+     "agent": "InstinctBot/1.0 (+https://yallarussi.com/bot) beacon-audit",
+     "requests": 266
+    }
+   ],
+   "web_analytics": {
+    "available": false,
+    "reason": "no Web Analytics (RUM) rows for this day"
+   },
+   "gap_to_monthly_target": {
+    "target_visits_per_month": 1000000,
+    "per_day_needed": 33333,
+    "human_strict_per_day": 426,
+    "multiple_needed": 78.2,
+    "note": "visits are not requests; this compares the goal with the strictest daily request count we trust, so the multiple is a floor, not a forecast"
+   },
+   "headline": "13545 requests (bots and our own tools included) | 7624 of them are our own tooling, not traffic | human_strict 426 requests from people (a request count, not a person count) | Web Analytics visits: none recorded for this day",
+   "new_countries": [
+    "ET",
+    "OM",
+    "TG"
+   ]
+  },
+  "mintkash.com": {
+   "raw": {
+    "uniques": 273,
+    "pageviews": 2938,
+    "requests": 4637,
+    "bytes": 52973519
+   },
+   "our_tooling_requests": 3149,
+   "human": 1197,
+   "human_strict": 509,
+   "human_strict_method": "direct count: requests whose user agent is a real browser, not ours, not a client, not a bot, and whose IP is neither in the heavy block nor in a cloud/proxy range",
+   "ip_ua_pairs": 361,
+   "machine": {
+    "requests": 3530,
+    "share_of_counted": 0.738,
+    "ip_threshold": 200,
+    "ua_share_threshold": 0.5,
+    "heavy_ips": [
+     {
+      "ip": "2a06:98c0:3600::103",
+      "requests": 2721
+     }
+    ],
+    "heavy_ip_count": 1,
+    "heavy_ip_requests": 2721,
+    "heavy_ip_share_of_ip_total": 0.738,
+    "dominant_ua": null,
+    "dominant_ua_requests": 0,
+    "note": "union estimate: the larger of (share of requests coming from IPs over the threshold) and (requests from a single dominant browser user agent); not an exact set",
+    "requests_of_raw": 3422
+   },
+   "not_human": {
+    "tooling": 19,
+    "bots_and_crawlers": 278
+   },
+   "unclassified_requests": 142,
+   "counted_requests": 4785,
+   "egypt_requests": 18,
+   "egypt_breakdown": {
+    "our_tooling_requests": 0,
+    "tooling": 0,
+    "bots": 2,
+    "human": 16,
+    "machine": 14,
+    "human_strict": 4,
+    "machine_detail": {
+     "requests": 14,
+     "share_of_counted": 0.778,
+     "ip_threshold": 200,
+     "ua_share_threshold": 0.5,
+     "heavy_ips": [],
+     "heavy_ip_count": 0,
+     "heavy_ip_requests": 0,
+     "heavy_ip_share_of_ip_total": 0.0,
+     "dominant_ua": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0",
+     "dominant_ua_requests": 14,
+     "note": "union estimate: the larger of (share of requests coming from IPs over the threshold) and (requests from a single dominant browser user agent); not an exact set",
+     "requests_of_raw": 14
+    },
+    "distinct_ips_seen": 3
+   },
+   "referrers": {
+    "available": false,
+    "reason": "unknown field \"refererHost\""
+   },
+   "countries": {
+    "US": 4468,
+    "SG": 84,
+    "DE": 78,
+    "PL": 26,
+    "EG": 18,
+    "NL": 17,
+    "CN": 14,
+    "CH": 12,
+    "MY": 10,
+    "CZ": 7,
+    "FR": 7,
+    "JP": 5,
+    "IN": 4,
+    "LT": 4,
+    "AU": 4,
+    "BE": 4,
+    "TR": 2,
+    "VE": 2,
+    "RO": 2,
+    "BR": 2,
+    "EC": 2,
+    "ES": 2,
+    "SA": 2,
+    "AR": 2,
+    "HK": 2,
+    "CA": 1,
+    "GB": 1,
+    "TH": 1,
+    "BD": 1,
+    "BG": 1
+   },
+   "ip_request_histogram": {
+    "1": 253,
+    "2-5": 0,
+    "6-20": 3,
+    "21+": 17,
+    "tail_estimated": 253,
+    "ips_seen_in_rows": 20,
+    "uniques": 273
+   },
+   "top_pages": [
+    {
+     "path": "/",
+     "count": 1138
+    },
+    {
+     "path": "/signup",
+     "count": 630
+    },
+    {
+     "path": "/api/health",
+     "count": 370
+    }
+   ],
+   "top_our_agents": [
+    {
+     "agent": "MintKashOps/1.0",
+     "requests": 2589
+    },
+    {
+     "agent": "InstinctBot/1.0 (+https://yallarussi.com/bot) preflight",
+     "requests": 454
+    },
+    {
+     "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, l",
+     "requests": 48
+    },
+    {
+     "agent": "InstinctBot/1.0 (+https://yallarussi.com/bot) beacon-audit",
+     "requests": 31
+    },
+    {
+     "agent": "InstinctBot/1.0 (+https://yallarussi.com/bot)",
+     "requests": 24
+    }
+   ],
+   "web_analytics": {
+    "available": true,
+    "visits": 1,
+    "pageviews": 1,
+    "site_tag": "cc17feb7e5a2454683400b998316a971",
+    "source": "Cloudflare Web Analytics (RUM, JavaScript beacon, bots excluded)",
+    "note": "only browsers that executed the beacon count here; a crawler that runs no JS never appears",
+    "split": {
+     "browser": [
+      {
+       "n": 1,
+       "v": "Chrome",
+       "visits": 1
+      }
+     ],
+     "device": [
+      {
+       "n": 1,
+       "v": "desktop",
+       "visits": 1
+      }
+     ],
+     "os": [
+      {
+       "n": 1,
+       "v": "Linux",
+       "visits": 1
+      }
+     ],
+     "referer_host": [
+      {
+       "n": 1,
+       "v": "www.bing.com",
+       "visits": 1
+      }
+     ]
+    }
+   },
+   "gap_to_monthly_target": {
+    "target_visits_per_month": 1000000,
+    "per_day_needed": 33333,
+    "human_strict_per_day": 509,
+    "multiple_needed": 65.5,
+    "note": "visits are not requests; this compares the goal with the strictest daily request count we trust, so the multiple is a floor, not a forecast"
+   },
+   "headline": "4637 requests (bots and our own tools included) | 3149 of them are our own tooling, not traffic | human_strict 509 requests from people (a request count, not a person count) | Web Analytics visits 1 (the only visitor count here)",
+   "new_countries": []
+  },
+  "yallarussi.com": {
+   "raw": {
+    "uniques": 643,
+    "pageviews": 13449,
+    "requests": 16186,
+    "bytes": 271379191
+   },
+   "our_tooling_requests": 5284,
+   "human": 1601,
+   "human_strict": 845,
+   "human_strict_method": "direct count: requests whose user agent is a real browser, not ours, not a client, not a bot, and whose IP is neither in the heavy block nor in a cloud/proxy range",
+   "ip_ua_pairs": 1056,
+   "machine": {
+    "requests": 15665,
+    "share_of_counted": 0.895,
+    "ip_threshold": 200,
+    "ua_share_threshold": 0.5,
+    "heavy_ips": [
+     {
+      "ip": "136.243.220.210",
+      "requests": 3233
+     },
+     {
+      "ip": "144.90.86.42",
+      "requests": 1841
+     },
+     {
+      "ip": "64.70.115.172",
+      "requests": 1006
+     },
+     {
+      "ip": "45.148.10.80",
+      "requests": 1001
+     },
+     {
+      "ip": "64.70.115.135",
+      "requests": 403
+     }
+    ],
+    "heavy_ip_count": 12,
+    "heavy_ip_requests": 9269,
+    "heavy_ip_share_of_ip_total": 0.895,
+    "dominant_ua": null,
+    "dominant_ua_requests": 0,
+    "note": "union estimate: the larger of (share of requests coming from IPs over the threshold) and (requests from a single dominant browser user agent); not an exact set",
+    "requests_of_raw": 14486
+   },
+   "not_human": {
+    "tooling": 1344,
+    "bots_and_crawlers": 9104
+   },
+   "unclassified_requests": 166,
+   "counted_requests": 17499,
+   "egypt_requests": 0,
+   "egypt_breakdown": {
+    "our_tooling_requests": 0,
+    "tooling": 0,
+    "bots": 0,
+    "human": 0,
+    "machine": 0,
+    "human_strict": 0,
+    "machine_detail": {
+     "requests": 0,
+     "share_of_counted": 0.0,
+     "ip_threshold": 200,
+     "ua_share_threshold": 0.5,
+     "heavy_ips": [],
+     "heavy_ip_count": 0,
+     "heavy_ip_requests": 0,
+     "heavy_ip_share_of_ip_total": 0.0,
+     "dominant_ua": null,
+     "dominant_ua_requests": 0,
+     "note": "union estimate: the larger of (share of requests coming from IPs over the threshold) and (requests from a single dominant browser user agent); not an exact set",
+     "requests_of_raw": 0
+    },
+    "distinct_ips_seen": 0
+   },
+   "referrers": {
+    "available": false,
+    "reason": "unknown field \"refererHost\""
+   },
+   "countries": {
+    "US": 10727,
+    "DE": 3431,
+    "NL": 1041,
+    "FR": 993,
+    "FI": 267,
+    "BR": 165,
+    "PL": 137,
+    "GB": 131,
+    "SG": 86,
+    "CN": 52,
+    "BD": 32,
+    "PY": 31,
+    "PK": 28,
+    "IN": 23,
+    "AR": 22,
+    "MY": 21,
+    "CO": 20,
+    "ZA": 20,
+    "IQ": 16,
+    "MX": 12,
+    "SA": 12,
+    "CH": 12,
+    "TN": 12,
+    "ES": 11,
+    "NO": 10,
+    "JP": 9,
+    "TR": 8,
+    "ID": 8,
+    "IE": 6,
+    "VN": 6,
+    "PE": 6,
+    "EE": 6,
+    "TW": 6,
+    "KE": 6,
+    "AZ": 6,
+    "OM": 6,
+    "VE": 6,
+    "UZ": 6,
+    "EC": 6,
+    "SI": 6,
+    "TH": 5,
+    "KR": 5,
+    "UA": 4,
+    "RU": 4,
+    "MA": 4,
+    "KW": 4,
+    "AE": 4,
+    "RO": 4,
+    "BO": 4,
+    "CR": 4
+   },
+   "ip_request_histogram": {
+    "1": 623,
+    "2-5": 0,
+    "6-20": 0,
+    "21+": 20,
+    "tail_estimated": 623,
+    "ips_seen_in_rows": 20,
+    "uniques": 643
+   },
+   "top_pages": [
+    {
+     "path": "/",
+     "count": 989
+    },
+    {
+     "path": "/%D8%B9%D8%A8%D8%A7%D8%B1%D8%A7%D8%AA/stolik-na-dvoikh-pozhaluysta",
+     "count": 146
+    },
+    {
+     "path": "/wp-admin/install.php",
+     "count": 134
+    }
+   ],
+   "top_our_agents": [
+    {
+     "agent": "live-tree-check/1.0",
+     "requests": 1940
+    },
+    {
+     "agent": "yallarussi-seo/1.0 (+site-audit; contact@yallarussi.com)",
+     "requests": 1827
+    },
+    {
+     "agent": "InstinctBot/1.0 (+https://yallarussi.com/bot) preflight",
+     "requests": 900
+    },
+    {
+     "agent": "site-auditor/1.0 (+https://github.com)",
+     "requests": 302
+    },
+    {
+     "agent": "InstinctBot/1.0 (+https://yallarussi.com/bot) beacon-audit",
+     "requests": 202
+    }
+   ],
+   "web_analytics": {
+    "available": false,
+    "reason": "no Web Analytics (RUM) rows for this day"
+   },
+   "gap_to_monthly_target": {
+    "target_visits_per_month": 1000000,
+    "per_day_needed": 33333,
+    "human_strict_per_day": 845,
+    "multiple_needed": 39.4,
+    "note": "visits are not requests; this compares the goal with the strictest daily request count we trust, so the multiple is a floor, not a forecast"
+   },
+   "headline": "16186 requests (bots and our own tools included) | 5284 of them are our own tooling, not traffic | human_strict 845 requests from people (a request count, not a person count) | Web Analytics visits: none recorded for this day",
+   "new_countries": [
+    "BO",
+    "CR",
+    "OM"
+   ]
+  }
+ }
+}
