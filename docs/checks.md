@@ -117,3 +117,26 @@ fired, and Cloudflare dropped every request.
 `beacon-check.py` now expects the site token and prints both values when they differ, so it stays
 red until the sites are corrected — on purpose, because this is a total loss of visitor data, not a
 cosmetic gap.
+
+## The check searched for a word and found the wrong word (2026-12-25)
+
+Basel asked for pages whose title promises something the page does not hold. The first pass walked
+100 pages from the Search Console export and compared each title with the page, searching the page
+text for the word the title promised. It reported 8 pages. Five of them were fine.
+
+The five grade pages (`/g/g3p/`, `/g/g1p/`, `/g/g5p/`, `/g/g6p/`, `/g/g2p/`) carry a section called
+«نماذج امتحان مدرسة» with 1 to 10 real papers. The check searched for **«نموذج»** — singular. Those
+pages say **«نماذج»** — plural. The material was there, the search missed it, and the page was
+reported as empty. It is the same bug as searching for «ورقة» and hitting «مواصفات الورقة».
+
+The same pass made the opposite error about `/dates/`: its title promises «كل صف ومحافظة», and the
+page holds all 27 governorates with a source on every date. Nothing was wrong with it. Rewriting that
+title because its CTR is 0.8% would have thrown away a working page and called it a fix.
+
+**The rule: define the thing you are counting, then count it.** `scripts/title-truth.py` counts
+structures the site publishes — the numbers in the page's own count line (`<p class="h2sub">`) and
+the `<li class="file">` items inside `<section id="school-exams">` — instead of searching for the
+promise word. Its `--self-test` holds the three cases that matter: a healthy page must pass, a
+specs-only page must fail, and the plural trap (4 school papers behind a count line that says
+«٢٢ ملف») must pass. **A gate that fails a healthy page teaches people to ignore it, and then it
+protects nothing.**
