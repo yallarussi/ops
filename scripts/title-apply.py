@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""Apply scripts/title-rewrite.csv to a build directory before it is published.
+"""Write a publish list of titles into a build directory, and refuse when a page has moved on.
 
-The gate (`title-truth.py`) says which pages promise what they do not hold. This writes the
-replacement titles into the built HTML, so the fix lands with the next publish instead of waiting
-for someone to hand-edit five pages.
+The titles live in one place: the rewrite list the emtehanaty deploy lane publishes from. This is
+not a second copy of that list and it does not ship one. It reads the list you point it at and
+applies it to the built HTML, so a row can land with the next publish instead of waiting for
+someone to hand-edit five pages.
 
-Each row carries the title it expects to find. That is the whole safety property: if the build has
-moved on and the old title is gone, the row reports MISMATCH and the run fails, rather than
+Each row carries the title it expects to find, and that is the whole safety property: if the build
+has moved on and the old title is gone, the row reports MISMATCH and the run fails rather than
 overwriting whatever is there now. A row that already carries the new title reports ALREADY.
 
-    python3 scripts/title-apply.py /tmp/emt-preview            # report only
-    python3 scripts/title-apply.py /tmp/emt-preview --write    # write the titles
+    python3 scripts/title-apply.py /tmp/emt-preview --csv path/to/title-rewrite.csv
+    python3 scripts/title-apply.py /tmp/emt-preview --csv path/to/title-rewrite.csv --write
     python3 scripts/title-apply.py --self-test
 
 Exit 0 when every row applied or was already applied; exit 1 on a missing page or a mismatch.
@@ -23,13 +24,11 @@ import re
 import sys
 import tempfile
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-CSV_PATH = os.path.join(HERE, 'title-rewrite.csv')
 TITLE = re.compile(r'<title[^>]*>(.*?)</title>', re.I | re.S)
 OG = re.compile(r'(<meta[^>]+property=["\']og:title["\'][^>]+content=["\'])(.*?)(["\'])', re.I | re.S)
 
 
-def rows(path=CSV_PATH):
+def rows(path):
     out = []
     with open(path, encoding='utf-8') as f:
         for row in csv.reader(f):
@@ -59,7 +58,7 @@ def apply_one(build, path, old, new, write):
     return 'APPLIED' if write else 'WOULD-APPLY', f
 
 
-def run(build, write, path=CSV_PATH):
+def run(build, write, path):
     bad = 0
     for p, old, new in rows(path):
         state, detail = apply_one(build, p, old, new, write)
@@ -122,14 +121,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('build', nargs='?', help='build directory, e.g. /tmp/emt-preview')
     ap.add_argument('--write', action='store_true')
-    ap.add_argument('--csv', default=CSV_PATH)
+    ap.add_argument('--csv', required=False, help='the publish list to apply (required)')
     ap.add_argument('--self-test', action='store_true')
     a = ap.parse_args()
     if a.self_test:
         return self_test()
-    if not a.build:
-        ap.error('build directory is required unless --self-test')
-    print(f'title-rewrite: {len(rows(a.csv))} rows against {a.build}{" (write)" if a.write else " (dry run)"}')
+    if not a.build or not a.csv:
+        ap.error('a build directory and --csv are required unless --self-test')
+    print(f'title-apply: {len(rows(a.csv))} rows from {a.csv} against {a.build}{" (write)" if a.write else " (dry run)"}')
     return run(a.build, a.write, a.csv)
 
 
