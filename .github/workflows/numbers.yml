@@ -1,7 +1,11 @@
 name: site-numbers
 on:
-  schedule:
-    - cron: '10 4 * * *'   # 06:10 Cairo, after the UTC day closes
+  # Schedule disabled 2026-12-25, until CLOUDFLARE_ANALYTICS_TOKEN exists in this repository. The
+  # job fails at "Pull yesterday's numbers" every morning, and a workflow that fails daily for a
+  # missing token teaches everyone to ignore a red run. The numbers are read by hand from the
+  # dashboard meanwhile. Restore the cron below the day the token is set.
+  # schedule:
+  #   - cron: '10 4 * * *'   # 06:10 Cairo, after the UTC day closes
   workflow_dispatch:
     inputs:
       day:
