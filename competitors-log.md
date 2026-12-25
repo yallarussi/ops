@@ -68,3 +68,13 @@
 | masterrussian | russian | 200 | 30233 | 2300 | homepage changed |
 | mezhdunami | russian | 200 | 7151 | n/a | size -23792 B, homepage changed |
 
+## 2026-12-25
+
+| site | track | http | bytes | sitemap pages | change |
+| --- | --- | --- | --- | --- | --- |
+| almanahj-eg | exam-eg | 200 | 33366 | 7980 | no change |
+| russianforfree | russian | 200 | 143182 | 674 | no change |
+| learnrussianstepbystep | russian | 200 | 55077 | 471 | no change |
+| masterrussian | russian | 200 | 29620 | 2300 | size -613 B, homepage changed |
+| mezhdunami | russian | 200 | 30943 | 287 | size +23792 B, homepage changed |
+
