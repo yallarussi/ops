@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T06:23:25Z",
+  "updated": "2026-12-25T06:26:42Z",
   "submitted": {
     "https://yallarussi.com/": {
       "indexnow": {
@@ -36269,6 +36269,54 @@
       "indexnow": {
         "code": 200,
         "at": "2026-12-23T06:23:25Z"
+      }
+    },
+    "https://emtehanaty.com/dates/g1p/": {
+      "indexnow": {
+        "code": 200,
+        "at": "2026-12-25T06:26:42Z"
+      }
+    },
+    "https://emtehanaty.com/dates/g1s/": {
+      "indexnow": {
+        "code": 200,
+        "at": "2026-12-25T06:26:42Z"
+      }
+    },
+    "https://emtehanaty.com/dates/g2p/": {
+      "indexnow": {
+        "code": 200,
+        "at": "2026-12-25T06:26:42Z"
+      }
+    },
+    "https://emtehanaty.com/dates/g2s/": {
+      "indexnow": {
+        "code": 200,
+        "at": "2026-12-25T06:26:42Z"
+      }
+    },
+    "https://emtehanaty.com/dates/g3p/": {
+      "indexnow": {
+        "code": 200,
+        "at": "2026-12-25T06:26:42Z"
+      }
+    },
+    "https://emtehanaty.com/dates/g5p-g6p/": {
+      "indexnow": {
+        "code": 200,
+        "at": "2026-12-25T06:26:42Z"
+      }
+    },
+    "https://emtehanaty.com/dates/p1-p3/": {
+      "indexnow": {
+        "code": 200,
+        "at": "2026-12-25T06:26:42Z"
+      }
+    },
+    "https://emtehanaty.com/dates/p4/": {
+      "indexnow": {
+        "code": 200,
+        "at": "2026-12-25T06:26:42Z"
       }
     }
   }
