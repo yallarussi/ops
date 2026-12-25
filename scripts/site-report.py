@@ -97,6 +97,8 @@ def main():
         print()
         print(site)
         print('  ' + human_line(rec))
+        if rec.get('kind') == 'pages':
+            continue  # a Pages project has no zone: no referrers, no paths, no request counts
         for line in extra_lines(rec):
             print(line)
     hum = path.replace('.json', '-humans.json')
