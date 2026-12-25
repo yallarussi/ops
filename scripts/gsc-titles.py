@@ -110,6 +110,12 @@ def report(rows, top, kind, source, rng, scope):
     near.sort(key=lambda r: -r[2])
     total_imp = sum(r[2] for r in rows)
     total_clicks = sum(r[1] for r in rows)
+    site_ctr = (total_clicks / total_imp) if total_imp else 0.0
+    # The sharper target, found on real data on 2026-12-25: the pages that already get impressions
+    # are not the ones with zero clicks - they are the ones whose CTR sits far under the site's own
+    # average. /dates/ had 128 impressions and 1 click (0.8%) while the site averaged 4%.
+    weak = [r for r in rows if r[2] >= 30 and (r[1] / r[2]) < (site_ctr / 2.0)]
+    weak.sort(key=lambda r: -r[2])
     out = {
         'source': source or 'NOT STATED',
         'range': rng or 'NOT STATED',
@@ -125,6 +131,10 @@ def report(rows, top, kind, source, rng, scope):
         'near_page_one': [{'label': r[0], 'impressions': int(r[2]), 'clicks': int(r[1]),
                            'position': r[4]} for r in near[:top]],
         'near_page_one_count': len(near),
+        'site_ctr': round(site_ctr, 4),
+        'weak_ctr': [{'label': r[0], 'impressions': int(r[2]), 'clicks': int(r[1]),
+                      'ctr': round(r[1] / r[2], 4)} for r in weak[:top]],
+        'weak_ctr_count': len(weak),
     }
     return out
 
@@ -172,6 +182,13 @@ def main():
               % (r['impressions'], r['clicks'], r['position'], r['label']))
     if out['near_page_one_count'] > len(out['near_page_one']):
         print('   ... and %d more' % (out['near_page_one_count'] - len(out['near_page_one'])))
+    print()
+    print('3. At least 30 impressions and less than half the site average CTR (%s%%): %s'
+          % (round(out['site_ctr'] * 100, 1), plural(out['weak_ctr_count'], label)))
+    print('   (these already appear; the title is wasting the appearance)')
+    for r in out['weak_ctr']:
+        print('   %6d impr  %4d clicks  CTR %4.1f%%  %s'
+              % (r['impressions'], r['clicks'], r['ctr'] * 100, r['label']))
     print()
     print('a position is an average: 8.0 means the page usually sits at the top of page two')
     return 0
