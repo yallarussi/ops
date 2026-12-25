@@ -1,6 +1,6 @@
 {
  "date": "2026-12-24",
- "generated_at": "2026-12-25T06:35:36+02:00",
+ "generated_at": "2026-12-25T06:43:53+02:00",
  "read_first": [
   "No number in this file is a visitor count except web_analytics.visits, and that one comes from Cloudflare Web Analytics (a JavaScript beacon), not from this script.",
   "human_strict is an ESTIMATE of requests from people. It is not a count of people, and it is the only traffic number here worth quoting.",
@@ -128,13 +128,13 @@
     "AZ": 4,
     "MX": 4,
     "IN": 4,
-    "CO": 3,
     "BY": 3,
     "AE": 3,
+    "CO": 3,
     "UA": 3,
     "FR": 3,
     "VE": 3,
-    "HK": 2,
+    "ES": 2,
     "ID": 2,
     "EC": 2,
     "RO": 2,
@@ -142,12 +142,12 @@
     "TW": 2,
     "KZ": 2,
     "ET": 2,
-    "ES": 2,
+    "HK": 2,
     "EE": 1,
-    "BG": 1,
+    "JO": 1,
     "DO": 1,
     "TH": 1,
-    "JO": 1,
+    "BG": 1,
     "FI": 1,
     "PL": 1,
     "TN": 1,
@@ -296,8 +296,8 @@
     "CN": 14,
     "CH": 12,
     "MY": 10,
-    "CZ": 7,
     "FR": 7,
+    "CZ": 7,
     "JP": 5,
     "IN": 4,
     "LT": 4,
@@ -526,8 +526,8 @@
     "PE": 6,
     "EE": 6,
     "TW": 6,
-    "KE": 6,
     "AZ": 6,
+    "KE": 6,
     "OM": 6,
     "VE": 6,
     "UZ": 6,
@@ -606,6 +606,22 @@
     "CR",
     "OM"
    ]
+  },
+  "quickkit-a0d.pages.dev": {
+   "kind": "pages",
+   "source": "Cloudflare Web Analytics (RUM) only - a Pages project has no zone",
+   "web_analytics": {
+    "available": true,
+    "visits": 1,
+    "pageviews": 1,
+    "source": "Cloudflare Web Analytics (RUM, JavaScript beacon, bots excluded)",
+    "note": "no zone: there is no request count for this property, only beacon pageviews"
+   },
+   "raw": {
+    "requests": null
+   },
+   "headline": "1 Web Analytics visits (the only number a Pages project has; no request counts, no zone)",
+   "new_countries": []
   }
  }
 }
