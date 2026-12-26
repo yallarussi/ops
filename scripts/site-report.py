@@ -36,10 +36,12 @@ def extra_lines(rec):
                    % (nh.get('tooling') or 0, nh.get('bots_and_crawlers') or 0))
     ref = rec.get('referrers') or {}
     if ref.get('available'):
-        out.append('  referrers (requests, not people): direct %d, search engines %d, social %d'
-                   % (ref.get('direct') or 0, ref.get('search_engines') or 0, ref.get('social') or 0))
+        unit = ref.get('unit') or 'requests'
+        out.append('  referrers (%s, source: %s): direct %d, search engines %d, social %d'
+                   % (unit, ref.get('source') or 'not stated',
+                      ref.get('direct') or 0, ref.get('search_engines') or 0, ref.get('social') or 0))
         for o in (ref.get('other') or [])[:3]:
-            out.append('    other: %s %d requests' % (o.get('referer'), o.get('requests') or 0))
+            out.append('    other: %s %d %s' % (o.get('referer'), o.get('visits') or 0, unit))
     else:
         out.append('  referrers: not available (%s)' % (ref.get('reason') or 'unknown reason'))
     pages = rec.get('top_pages') or []
