@@ -83,9 +83,15 @@ jobs:
           python-version: '3.12'
       # A title that promises material the page does not hold. On 2026-12-25 that was 5 pages: four
       # special-needs pages titled "امتحانات" holding only paper specifications, and one subject page
-      # holding one. --self-test runs first so a broken gate fails before it judges the site.
-      - name: Titles that promise what the page does not have
+      # holding one. They were fixed from the publish list and the gate went green the same day.
+      #
+      # The real check belongs on the build: `--build /tmp/emt-preview --gate` in the deploy lane,
+      # before anything is published. Here it opens a live SAMPLE, because on 2026-12-25 our own
+      # tools made 207,000 requests to emtehanaty.com walking the live domain - emtehanaty-audit
+      # 123,848 and emtehanaty-gate 83,020 - and buried the day's human numbers under them.
+      # --self-test runs first so a broken gate fails before it judges the site.
+      - name: Titles that promise what the page does not have (live sample)
         run: |
           python scripts/title-truth.py --self-test
-          python scripts/title-truth.py emtehanaty.com --paths /g/,/special-needs/ --gate
+          python scripts/title-truth.py emtehanaty.com --paths /g/,/special-needs/ --limit 40 --gate
       # exit 1 fails the job on purpose: the title says "امتحانات" and the page has none.
