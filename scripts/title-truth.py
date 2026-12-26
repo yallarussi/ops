@@ -22,9 +22,14 @@ structures the site itself publishes:
 Pages with no count line are skipped: they are not grade pages, and guessing at their content is how
 the first pass went wrong.
 
-    python3 scripts/title-truth.py emtehanaty.com --paths /g/,/special-needs/ --generate
-    python3 scripts/title-truth.py emtehanaty.com --paths /g/,/special-needs/ --gate
+    python3 scripts/title-truth.py --build /tmp/emt-preview --gate      # the build, before publish
+    python3 scripts/title-truth.py emtehanaty.com --limit 30 --gate     # a live sample, after publish
     python3 scripts/title-truth.py --self-test
+
+Run it on the build, not on the live site. On 2026-12-25 our own tools made 207,000 requests to
+emtehanaty.com in one day (emtehanaty-audit 123,848 and emtehanaty-gate 83,020) walking the live
+domain instead of the files, and buried the day's human numbers under them. The live domain gets a
+sample, once, after publish - not an enumeration every six hours.
 
 Exit 0 unless --gate is given, then exit 1 when any page fails.
 """
@@ -32,6 +37,7 @@ import argparse
 import concurrent.futures as cf
 import html
 import json
+import os
 import re
 import sys
 import urllib.error
@@ -78,6 +84,21 @@ def get(url, timeout=25):
         return e.code, ''
     except Exception:
         return 0, ''
+
+
+def build_urls(build, prefixes):
+    """Every page in a build directory, as file:// style URLs the same rules can read."""
+    out = []
+    for root, _dirs, files in os.walk(build):
+        if 'index.html' in files:
+            path = '/' + os.path.relpath(root, build).replace(os.sep, '/').strip('/') + '/'
+            path = path.replace('/./', '/')
+            if path == '/./':
+                path = '/'
+            if prefixes and not path.startswith(prefixes):
+                continue
+            out.append((path, os.path.join(root, 'index.html')))
+    return sorted(out)
 
 
 def sitemap_urls(site):
@@ -224,6 +245,7 @@ def self_test():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('site', nargs='?')
+    ap.add_argument('--build', help='a built site directory to check on disk instead of a live site')
     ap.add_argument('--limit', type=int, default=0, help='0 = every page in the sitemap')
     ap.add_argument('--paths', default='/g/,/special-needs/', help='comma-separated path prefixes; empty = all')
     ap.add_argument('--workers', type=int, default=8)
@@ -235,8 +257,40 @@ def main():
     a = ap.parse_args()
     if a.self_test:
         return self_test()
-    if not a.site:
-        ap.error('site is required unless --self-test')
+    if not a.site and not a.build:
+        ap.error('a site or --build is required unless --self-test')
+
+    if a.build:
+        pages = build_urls(a.build, tuple(p.strip() for p in a.paths.split(',') if p.strip()))
+        print(f'build {a.build}: {len(pages)} pages on disk (no HTTP at all)')
+        fails = warns = skipped = 0
+        rows = []
+        for path, f in pages:
+            url = 'https://build.invalid' + path
+            rec = judge(url, open(f, encoding='utf-8', errors='replace').read())
+            fs = findings(rec)
+            if any(x[0] == 'skip' for x in fs):
+                skipped += 1
+                continue
+            for level, code, detail in fs:
+                if level == 'FAIL':
+                    fails += 1
+                elif level == 'WARN':
+                    warns += 1
+                rows.append({'level': level, 'code': code, 'url': path, 'title': rec['title'],
+                             'detail': detail, 'suggested': suggest(rec) if level == 'FAIL' else ''})
+        shown = [r for r in rows if r['level'] == 'FAIL' or a.verbose]
+        for r in sorted(shown, key=lambda x: (x['level'] != 'FAIL', x['url'])):
+            print(f"  {r['level']:4s} {r['code']:28s} {r['url']}")
+            print(f"        title: {r['title'][:90]}")
+            print(f"        {r['detail']}")
+            if a.generate and r['suggested'] and r['suggested'] != r['title']:
+                print(f"        would be: {r['suggested'][:100]}")
+        print(f'  FAIL {fails} · WARN {warns} · skipped (no count line) {skipped}')
+        if a.json:
+            print(json.dumps({'build': a.build, 'checked': len(pages), 'fails': fails,
+                              'warns': warns, 'rows': rows}, ensure_ascii=False, indent=1))
+        return 1 if (a.gate and fails) else 0
 
     urls, src = sitemap_urls(a.site)
     if not urls:
