@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-25T06:26:42Z",
+  "updated": "2026-12-26T06:12:46Z",
   "submitted": {
     "https://yallarussi.com/": {
       "indexnow": {
@@ -36317,6 +36317,24 @@
       "indexnow": {
         "code": 200,
         "at": "2026-12-25T06:26:42Z"
+      }
+    },
+    "https://yallarussi.com/%D9%83%D9%88%D8%B1%D8%B3-%D8%B1%D9%88%D8%B3%D9%8A": {
+      "indexnow": {
+        "code": 200,
+        "at": "2026-12-26T06:12:45Z"
+      }
+    },
+    "https://yallarussi.com/en/russian-for-renters": {
+      "indexnow": {
+        "code": 200,
+        "at": "2026-12-26T06:12:45Z"
+      }
+    },
+    "https://emtehanaty.com/g/": {
+      "indexnow": {
+        "code": 200,
+        "at": "2026-12-26T06:12:46Z"
       }
     }
   }
