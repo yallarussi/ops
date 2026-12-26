@@ -140,3 +140,28 @@ promise word. Its `--self-test` holds the three cases that matter: a healthy pag
 specs-only page must fail, and the plural trap (4 school papers behind a count line that says
 «٢٢ ملف») must pass. **A gate that fails a healthy page teaches people to ignore it, and then it
 protects nothing.**
+
+## A check that costs more than the thing it measures (2026-12-26)
+
+On 25 December emtehanaty.com took **226,381 requests**. **210,580 of them were our own tools.**
+Two of them, `emtehanaty-audit` and `emtehanaty-gate`, walked the live domain 123,848 and 83,020
+times, and `title-truth` added 2,090 re-reading pages that had not changed. The day's
+`human_strict` estimate was **14**, and Web Analytics recorded **23 visits of which 20 were flagged
+bot** - **3 visitors**.
+
+The numbers were not wrong. They were buried: 99.7% of the day's requests were us, so every
+percentage, every "top page" and every human estimate was computed over our own noise. A check that
+opens the live site on a schedule to re-read content that lives in a build directory is not
+measuring the site; it is changing what the site's numbers say.
+
+**After the deploy lane stopped its two tools and `title-truth` moved to `--build`: 2,060 requests
+and 277 human visits in the same day.** Same site, same audience, 110x fewer requests.
+
+**The rule:** content checks run on the build, before publish (`--build /tmp/emt-preview`). The live
+domain is for what only the live domain can answer - a beacon that has to execute, a redirect, a
+canonical - and then on a sample, once. `beacon-audit` stays live on purpose: a beacon either loads
+in a browser or it does not, and a file on disk cannot say.
+
+**And order by size, not by existence.** 222 requests a day from `og-titles` and `beacon-audit`
+against 2,060 total is not a problem worth a rewrite; 207,000 is. A fix that saves 222 is not a fix,
+and a check that costs 207,000 is not a check.
