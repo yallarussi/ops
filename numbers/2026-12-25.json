@@ -1,6 +1,6 @@
 {
  "date": "2026-12-25",
- "generated_at": "2026-12-26T06:44:10+02:00",
+ "generated_at": "2026-12-26T06:50:30+02:00",
  "read_first": [
   "No number in this file is a visitor count except web_analytics.visits, and that one comes from Cloudflare Web Analytics (a JavaScript beacon), not from this script.",
   "human_strict is an ESTIMATE of requests from people. It is not a count of people, and it is the only traffic number here worth quoting.",
@@ -20,7 +20,8 @@
   "egypt_breakdown.human_strict": "Egypt requests that survive the same filter. An estimate, not people.",
   "ip_request_histogram": "how many IPs made how many requests. The shape of the traffic, not a head count.",
   "referrers": "requests by the referring site",
-  "web_analytics.visits": "the only visitor count in this file: Cloudflare Web Analytics, JavaScript beacon, bots that run no JavaScript never appear"
+  "web_analytics.visits": "Cloudflare Web Analytics visits: the ceiling. A crawler that runs no JavaScript never appears, but Cloudflare still flags some beacon hits as bot",
+  "web_analytics.visits_not_flagged_bot": "the visitor number to quote: Web Analytics visits that Cloudflare did not flag as bot. Still an estimate of browsers, not people"
  },
  "caveat": "raw counts include our own tools and crawlers, so they are never an audience. human and human_strict are estimates built from user agent and IP behaviour, and they are request counts, not people. Quote human_strict for traffic, and quote web_analytics.visits for visitors; nothing else in this file is a visitor number. Search crawlers (Ahrefs, GPTBot, Bing, Yandex) count as not-human but must not be blocked. No figure here is produced by subtracting an IP count from another count: that subtraction was removed on 2026-12-22 because it left the heavy IPs requests in place.",
  "source": "Cloudflare dashboard session (read-only GraphQL)",
@@ -103,8 +104,19 @@
     "distinct_ips_seen": 10
    },
    "referrers": {
-    "available": false,
-    "reason": "unknown field \"refererHost\""
+    "available": true,
+    "unit": "visits",
+    "source": "Cloudflare Web Analytics (RUM) refererHost",
+    "direct": 9,
+    "search_engines": 1,
+    "social": 0,
+    "other": [
+     {
+      "referer": "emtehanaty.com",
+      "visits": 0,
+      "loads": 1
+     }
+    ]
    },
    "countries": {
     "US": 224770,
@@ -121,8 +133,8 @@
     "TR": 28,
     "VE": 27,
     "ZA": 26,
-    "ID": 26,
     "DE": 26,
+    "ID": 26,
     "PY": 25,
     "MA": 22,
     "RU": 22,
@@ -137,25 +149,25 @@
     "SA": 14,
     "NL": 14,
     "EC": 13,
-    "TN": 12,
     "UZ": 12,
+    "TN": 12,
     "PE": 12,
     "PH": 11,
     "KZ": 11,
     "UA": 11,
     "KW": 11,
+    "FI": 10,
     "SE": 10,
     "EE": 10,
-    "FI": 10,
     "CN": 9,
     "FR": 9,
     "BY": 8,
     "IE": 8,
-    "AE": 7,
     "NO": 7,
+    "AE": 7,
     "AZ": 7,
     "IL": 6,
-    "KG": 6,
+    "DZ": 6,
     "ET": 6
    },
    "ip_request_histogram": {
@@ -206,11 +218,25 @@
    "web_analytics": {
     "available": true,
     "visits": 10,
+    "visits_flagged_bot": 6,
+    "visits_not_flagged_bot": 4,
     "pageviews": 11,
     "site_tag": "683b8ec3cae1435eb88e68a5fa929f69",
-    "source": "Cloudflare Web Analytics (RUM, JavaScript beacon, bots excluded)",
-    "note": "only browsers that executed the beacon count here; a crawler that runs no JS never appears",
+    "source": "Cloudflare Web Analytics (RUM, JavaScript beacon)",
+    "note": "only browsers that executed the beacon appear, and Cloudflare still flags some of those as bot - on 2026-12-25 that was 20 of yallarussi's 23 visits, so quote visits_not_flagged_bot as the visitor number and visits as the ceiling",
     "split": {
+     "bot": [
+      {
+       "n": 6,
+       "v": 1,
+       "visits": 6
+      },
+      {
+       "n": 5,
+       "v": 0,
+       "visits": 4
+      }
+     ],
      "browser": [
       {
        "n": 6,
@@ -273,10 +299,8 @@
     "multiple_needed": 4761.9,
     "note": "visits are not requests; this compares the goal with the strictest daily request count we trust, so the multiple is a floor, not a forecast"
    },
-   "headline": "226381 requests (bots and our own tools included) | 211469 of them are our own tooling, not traffic | human_strict estimate 7 requests from people (an ESTIMATE, not a person count) | Web Analytics visits 10 (the only visitor count here)",
-   "new_countries": [
-    "KG"
-   ]
+   "headline": "226381 requests (bots and our own tools included) | 211469 of them are our own tooling, not traffic | human_strict estimate 7 requests from people (an ESTIMATE, not a person count) | Web Analytics visits 10, of which Cloudflare flags 6 as bot - quote 4 as the visitor number",
+   "new_countries": []
   },
   "mintkash.com": {
    "raw": {
@@ -353,8 +377,19 @@
     "distinct_ips_seen": 9
    },
    "referrers": {
-    "available": false,
-    "reason": "unknown field \"refererHost\""
+    "available": true,
+    "unit": "visits",
+    "source": "Cloudflare Web Analytics (RUM) refererHost",
+    "direct": 5,
+    "search_engines": 2,
+    "social": 0,
+    "other": [
+     {
+      "referer": "app.mintkash.com",
+      "visits": 0,
+      "loads": 49
+     }
+    ]
    },
    "countries": {
     "US": 5058,
@@ -441,11 +476,25 @@
    "web_analytics": {
     "available": true,
     "visits": 7,
+    "visits_flagged_bot": 2,
+    "visits_not_flagged_bot": 5,
     "pageviews": 56,
     "site_tag": "cc17feb7e5a2454683400b998316a971",
-    "source": "Cloudflare Web Analytics (RUM, JavaScript beacon, bots excluded)",
-    "note": "only browsers that executed the beacon count here; a crawler that runs no JS never appears",
+    "source": "Cloudflare Web Analytics (RUM, JavaScript beacon)",
+    "note": "only browsers that executed the beacon appear, and Cloudflare still flags some of those as bot - on 2026-12-25 that was 20 of yallarussi's 23 visits, so quote visits_not_flagged_bot as the visitor number and visits as the ceiling",
     "split": {
+     "bot": [
+      {
+       "n": 54,
+       "v": 0,
+       "visits": 5
+      },
+      {
+       "n": 2,
+       "v": 1,
+       "visits": 2
+      }
+     ],
      "browser": [
       {
        "n": 51,
@@ -523,7 +572,7 @@
     "multiple_needed": 78.6,
     "note": "visits are not requests; this compares the goal with the strictest daily request count we trust, so the multiple is a floor, not a forecast"
    },
-   "headline": "5647 requests (bots and our own tools included) | 3444 of them are our own tooling, not traffic | human_strict estimate 424 requests from people (an ESTIMATE, not a person count) | Web Analytics visits 7 (the only visitor count here)",
+   "headline": "5647 requests (bots and our own tools included) | 3444 of them are our own tooling, not traffic | human_strict estimate 424 requests from people (an ESTIMATE, not a person count) | Web Analytics visits 7, of which Cloudflare flags 2 as bot - quote 5 as the visitor number",
    "new_countries": []
   },
   "yallarussi.com": {
@@ -604,8 +653,13 @@
     "distinct_ips_seen": 1
    },
    "referrers": {
-    "available": false,
-    "reason": "unknown field \"refererHost\""
+    "available": true,
+    "unit": "visits",
+    "source": "Cloudflare Web Analytics (RUM) refererHost",
+    "direct": 23,
+    "search_engines": 0,
+    "social": 0,
+    "other": []
    },
    "countries": {
     "US": 22515,
@@ -707,11 +761,25 @@
    "web_analytics": {
     "available": true,
     "visits": 23,
+    "visits_flagged_bot": 20,
+    "visits_not_flagged_bot": 3,
     "pageviews": 23,
     "site_tag": "aba3574b4bc94c82934bc36409c963b1",
-    "source": "Cloudflare Web Analytics (RUM, JavaScript beacon, bots excluded)",
-    "note": "only browsers that executed the beacon count here; a crawler that runs no JS never appears",
+    "source": "Cloudflare Web Analytics (RUM, JavaScript beacon)",
+    "note": "only browsers that executed the beacon appear, and Cloudflare still flags some of those as bot - on 2026-12-25 that was 20 of yallarussi's 23 visits, so quote visits_not_flagged_bot as the visitor number and visits as the ceiling",
     "split": {
+     "bot": [
+      {
+       "n": 20,
+       "v": 1,
+       "visits": 20
+      },
+      {
+       "n": 3,
+       "v": 0,
+       "visits": 3
+      }
+     ],
      "browser": [
       {
        "n": 20,
@@ -779,7 +847,7 @@
     "multiple_needed": 438.6,
     "note": "visits are not requests; this compares the goal with the strictest daily request count we trust, so the multiple is a floor, not a forecast"
    },
-   "headline": "21222 requests (bots and our own tools included) | 6225 of them are our own tooling, not traffic | human_strict estimate 76 requests from people (an ESTIMATE, not a person count) | Web Analytics visits 23 (the only visitor count here)",
+   "headline": "21222 requests (bots and our own tools included) | 6225 of them are our own tooling, not traffic | human_strict estimate 76 requests from people (an ESTIMATE, not a person count) | Web Analytics visits 23, of which Cloudflare flags 20 as bot - quote 3 as the visitor number",
    "new_countries": [
     "GY",
     "HN"
