@@ -1,0 +1,30 @@
+{
+ "read_on": "2026-12-26",
+ "read_at": "2026-12-26 06:44-06:45 EET",
+ "source": "Google Search Console, Performance report, read from the screen (no API connected, no scheduled job)",
+ "range_selector": "no range clicked on this read; the console opened showing 18 Dec 2026 - 24 Dec 2026 in both properties, which is the whole life of both properties (first data 18 December), so any selector of 7 days or more returns the same totals",
+ "data_actually_covers": "2026-12-18..2026-12-24",
+ "warning": "Search Console lags about two days: on 26 December the newest complete day is 24 December. Seven days of data exist, so quote the coverage with the number. Yesterday's reading covered 18-23 December, so the change here is one added day (24 December), not a change on the older days.",
+ "sites": {
+  "emtehanaty.com": {
+   "clicks": 38,
+   "impressions": 969,
+   "ctr": 0.039,
+   "position": 9.1,
+   "scope": "site-wide (sc-domain:emtehanaty.com)",
+   "day_added": "2026-12-24 added 10 impressions and 0 clicks over yesterday's reading (959 impressions, 38 clicks on 18-23 December)"
+  },
+  "yallarussi.com": {
+   "clicks": 9,
+   "impressions": 2500,
+   "ctr": 0.004,
+   "position": 13.6,
+   "scope": "site-wide (sc-domain:yallarussi.com); impressions shown as 2.5 thousand in the console, so treat 2500 as rounded",
+   "day_added": "24 December moved average position from 13.4 to 13.6; clicks unchanged at 9"
+  },
+  "mintkash.com": {
+   "state": "not measured",
+   "why": "Search Console answers 'ليس لديك إذن الوصول' (no access) for paselabdallah4@gmail.com, re-checked 2026-12-26 06:45 EET. The property is not linked, so there is no click data at all. Not zero clicks."
+  }
+ }
+}
