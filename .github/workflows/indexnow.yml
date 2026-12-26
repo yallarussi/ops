@@ -46,6 +46,7 @@ jobs:
           key_for() {
             case "$1" in
               yallarussi.com) echo '763d04a5fbb99798a08eb917bef3fe37' ;;
+              whoamongus.pages.dev) echo 'a7ec493c532b66f6b922c86db07b0f01' ;;
               emtehanaty.com) echo '1a33375eb08a67602ff2c67b44c06401' ;;
               *) echo '' ;;
             esac
@@ -69,7 +70,7 @@ jobs:
             done
           fi
 
-          for site in https://yallarussi.com https://emtehanaty.com; do
+          for site in https://yallarussi.com https://emtehanaty.com https://whoamongus.pages.dev; do
             host=${site#https://}
             key=$(key_for "$host")
             echo "== $host"
