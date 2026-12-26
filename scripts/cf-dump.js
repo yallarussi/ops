@@ -78,8 +78,6 @@ for (const [name, z] of Object.entries(ZONES)) {
   const path = await gql(DIM('clientRequestPath', 60), {z, s: since, u: until});
   const egUa = await gql(DIM_EG('userAgent', 200), {z, s: since, u: until});
   const egIp = await gql(DIM_EG('clientIP', 200), {z, s: since, u: until});
-  // 'referer' is not a field on this plan; 'refererHost' is.
-  const referer = await gql(DIM('refererHost', 60), {z, s: since, u: until});
   const tag = SITE_TAGS[name];
   const wa = rumByTag.error ? {error: rumByTag.error[0]} : (rumByTag[tag] || {pageviews: null, visits: null});
   if (!wa.error && wa.visits !== undefined) wa.site_tag = tag;
@@ -91,14 +89,18 @@ for (const [name, z] of Object.entries(ZONES)) {
     paths: (path.groups || []).map((g) => ({n: g.count, v: g.dimensions.clientRequestPath})),
     eg_user_agents: (egUa.groups || []).map((g) => ({n: g.count, v: g.dimensions.userAgent})),
     eg_ips: (egIp.groups || []).map((g) => ({n: g.count, v: g.dimensions.clientIP})),
-    referers: (referer.groups || []).map((g) => ({n: g.count, v: g.dimensions.refererHost})),
-    referer_error: referer.error ? (referer.error[0] || 'refererHost unavailable') : null,
+    // no zone-level referrer here: clientRefererHost answers "does not have access" on this plan
+    // (2026-12-26). The referrer split is web_analytics_split.referer_host below, which is the same
+    // dataset as the visit count and the one that answers "where did the visits come from".
     web_analytics: wa,
     web_analytics_split: {
       browser: await rumDim(DAY, tag, 'userAgentBrowser'),
       os: await rumDim(DAY, tag, 'userAgentOS'),
       device: await rumDim(DAY, tag, 'deviceType'),
       referer_host: await rumDim(DAY, tag, 'refererHost'),
+      // Cloudflare flags some beacon hits as bot. On 2026-12-25 that was 20 of yallarussi's 23
+      // visits, so "visits" alone is not the human number; this split is.
+      bot: await rumDim(DAY, tag, 'bot'),
     },
   };
 }
