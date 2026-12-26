@@ -233,7 +233,8 @@ UNITS = {
     'egypt_breakdown.human_strict': 'Egypt requests that survive the same filter. An estimate, not people.',
     'ip_request_histogram': 'how many IPs made how many requests. The shape of the traffic, not a head count.',
     'referrers': 'requests by the referring site',
-    'web_analytics.visits': 'the only visitor count in this file: Cloudflare Web Analytics, JavaScript beacon, bots that run no JavaScript never appear',
+    'web_analytics.visits': 'Cloudflare Web Analytics visits: the ceiling. A crawler that runs no JavaScript never appears, but Cloudflare still flags some beacon hits as bot',
+    'web_analytics.visits_not_flagged_bot': 'the visitor number to quote: Web Analytics visits that Cloudflare did not flag as bot. Still an estimate of browsers, not people',
 }
 
 CAVEAT = (
@@ -257,13 +258,21 @@ def web_analytics(site):
     if wa.get('visits') is None:
         return {'available': False,
                 'reason': 'no Web Analytics (RUM) rows for this day' if not wa.get('error') else wa.get('error')}
+    split = site.get('web_analytics_split') or {}
+    bot_rows = split.get('bot') or []
+    flagged = sum(int(x.get('visits') or 0) for x in bot_rows if str(x.get('v')) == '1')
+    not_flagged = sum(int(x.get('visits') or 0) for x in bot_rows if str(x.get('v')) == '0')
     return {'available': True,
             'visits': wa.get('visits'),
+            'visits_flagged_bot': flagged if bot_rows else None,
+            'visits_not_flagged_bot': not_flagged if bot_rows else None,
             'pageviews': wa.get('pageviews'),
             'site_tag': wa.get('site_tag'),
-            'source': 'Cloudflare Web Analytics (RUM, JavaScript beacon, bots excluded)',
-            'note': 'only browsers that executed the beacon count here; a crawler that runs no JS never appears',
-            'split': site.get('web_analytics_split') or {}}
+            'source': 'Cloudflare Web Analytics (RUM, JavaScript beacon)',
+            'note': ('only browsers that executed the beacon appear, and Cloudflare still flags some '
+                     'of those as bot - on 2026-12-25 that was 20 of yallarussi\'s 23 visits, so quote '
+                     'visits_not_flagged_bot as the visitor number and visits as the ceiling'),
+            'split': split}
 
 
 def summarise(site):
@@ -287,20 +296,27 @@ def summarise(site):
         eg_sum[bucket(x['v'])] += x['n']
     eg_ips = site.get('eg_ips') or []
 
-    # referrers: who sent people, split from search engines and social
-    refs = site.get('referers') or []
-    direct = sum(x['n'] for x in refs if not (x['v'] or '').strip())
-    search = sum(x['n'] for x in refs if any(k in (x['v'] or '').lower() for k in SEARCH_REFERRERS))
-    social = sum(x['n'] for x in refs if any(k in (x['v'] or '').lower() for k in SOCIAL_REFERRERS))
-    other = [{'referer': x['v'], 'requests': x['n']} for x in refs
-             if (x['v'] or '').strip()
-             and not any(k in (x['v'] or '').lower() for k in SEARCH_REFERRERS + SOCIAL_REFERRERS)][:5]
-    referers = ({'available': True, 'direct': direct, 'search_engines': search,
+    # Referrers: who sent people. The zone HTTP dimension is not on this plan - clientRefererHost
+    # answers "zone ... does not have access to the field" (checked 2026-12-26) - and a request-level
+    # referrer would not explain visits anyway. The Web Analytics split carries refererHost in the
+    # same dataset as the visit count, so the unit here is visits and it answers "where did the
+    # visits come from" rather than "what linked to a request".
+    split = (site.get('web_analytics_split') or {}).get('referer_host') or []
+    refs = [{'host': (x.get('v') or ''), 'visits': x.get('visits') or 0, 'loads': x.get('n') or 0}
+            for x in split]
+    direct = sum(x['visits'] for x in refs if not x['host'].strip())
+    search = sum(x['visits'] for x in refs if any(k in x['host'].lower() for k in SEARCH_REFERRERS))
+    social = sum(x['visits'] for x in refs if any(k in x['host'].lower() for k in SOCIAL_REFERRERS))
+    other = [{'referer': x['host'], 'visits': x['visits'], 'loads': x['loads']} for x in refs
+             if x['host'].strip()
+             and not any(k in x['host'].lower() for k in SEARCH_REFERRERS + SOCIAL_REFERRERS)][:5]
+    referers = ({'available': True, 'unit': 'visits',
+                 'source': 'Cloudflare Web Analytics (RUM) refererHost',
+                 'direct': direct, 'search_engines': search,
                  'social': social, 'other': other} if refs else
                 {'available': False,
                  'reason': site.get('referer_error') or
-                           'the referer dimension is not available on this zone plan - '
-                           'use Search Console or Cloudflare Web Analytics for referrers'})
+                           'no Web Analytics rows for this day, so there is no referrer split'})
     machine = machine_profile(site.get('ips') or [], uas, counted)
     # human_strict: a DIRECT count when the dump carries IP x user-agent pairs, so it is not a
     # scaled estimate that can collapse to 0. Falls back to the old scaling only when the pairs
@@ -435,7 +451,13 @@ def main():
                                 'heavy-IP block: that is a filter artefact, NOT evidence that nobody visited')
         wa = rec.get('web_analytics') or {}
         if wa.get('available'):
-            rec['headline'] += ' | Web Analytics visits %d (the only visitor count here)' % (wa.get('visits') or 0)
+            if wa.get('visits_not_flagged_bot') is not None:
+                rec['headline'] += (' | Web Analytics visits %d, of which Cloudflare flags %d as bot - '
+                                    'quote %d as the visitor number'
+                                    % (wa.get('visits') or 0, wa.get('visits_flagged_bot') or 0,
+                                       wa.get('visits_not_flagged_bot') or 0))
+            else:
+                rec['headline'] += ' | Web Analytics visits %d (the only visitor count here)' % (wa.get('visits') or 0)
         else:
             rec['headline'] += ' | Web Analytics visits: none recorded for this day'
     for rec in out['sites'].values():
