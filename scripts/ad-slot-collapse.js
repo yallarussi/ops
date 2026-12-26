@@ -25,6 +25,11 @@
   // the slot is hidden - that would hide the slot once and never let it come back. Ask the element
   // what it is instead: an <img> that loaded has naturalWidth, an ad <iframe> is created with a
   // width and height, and any other injected node counts by being there.
+  //
+  // DO NOT replace this with getBoundingClientRect(). It reads 0x0 inside a display:none parent,
+  // so the slot would be hidden on the first empty check and then never come back when an ad
+  // finally arrives - the ads disappear for good and nothing in the page says why. This was the
+  // first version of this file and it took a live test on emtehanaty.com to catch it.
   function filled(slot) {
     var kids = slot.querySelectorAll("iframe, ins, img, video, canvas, object, embed");
     for (var i = 0; i < kids.length; i++) {
