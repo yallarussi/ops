@@ -74,24 +74,22 @@ jobs:
       # trip this.
 
   title-truth:
-    if: github.event.schedule == '20 */6 * * *' || github.event_name == 'workflow_dispatch' || github.event_name == 'push'
+    # The title check runs on the BUILD, in the deploy lane: `--build /tmp/emt-preview --gate`.
+    # It does not run here against the live site. On 2026-12-26 our own title-truth was the top tool
+    # on emtehanaty.com at 509 requests a day - twice what the humans did - re-reading a site that
+    # had not changed. A check that costs more than the thing it measures is not a check.
+    # What runs here is the rule's own self-test: no network at all, so a broken rule fails CI
+    # without touching the site. The live sample is a manual dispatch, never a schedule.
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      # A title that promises material the page does not hold. On 2026-12-25 that was 5 pages: four
-      # special-needs pages titled "امتحانات" holding only paper specifications, and one subject page
-      # holding one. They were fixed from the publish list and the gate went green the same day.
-      #
-      # The real check belongs on the build: `--build /tmp/emt-preview --gate` in the deploy lane,
-      # before anything is published. Here it opens a live SAMPLE, because on 2026-12-25 our own
-      # tools made 207,000 requests to emtehanaty.com walking the live domain - emtehanaty-audit
-      # 123,848 and emtehanaty-gate 83,020 - and buried the day's human numbers under them.
-      # --self-test runs first so a broken gate fails before it judges the site.
-      - name: Titles that promise what the page does not have (live sample)
-        run: |
-          python scripts/title-truth.py --self-test
-          python scripts/title-truth.py emtehanaty.com --paths /g/,/special-needs/ --limit 40 --gate
-      # exit 1 fails the job on purpose: the title says "امتحانات" and the page has none.
+      - name: The rule still fails a broken page and passes a healthy one
+        run: python scripts/title-truth.py --self-test
+      # A manual live sample, when someone asks for one: 40 pages, once.
+      - name: Live sample (manual only)
+        if: github.event_name == 'workflow_dispatch'
+        run: python scripts/title-truth.py emtehanaty.com --paths /g/,/special-needs/ --limit 40 --gate
